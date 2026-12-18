@@ -1,1 +1,1 @@
-# ssafy17-prelearning_v1
+# ssafy17-precourse
