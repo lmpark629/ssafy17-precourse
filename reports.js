@@ -111,14 +111,12 @@ module.exports = ({
                   : "";
       const row = {
         아이디: u.id,
-        배정: u.assigned ? "배정" : "미배정",
         상태: u.active ? "활성" : u.stopped ? "중지" : "비활성",
         유형: label(u.type),
         트랙: label(u.track),
         로그인: u.first ? "로그인" : "미로그인",
         변경: u.state,
         활동: clicks.length ? "클릭" : "미클릭",
-        배정일: k(u.assigned),
         활성일: k(u.activated),
         최초로그인: k(u.first),
         최근로그인: k(u.last),
@@ -141,7 +139,7 @@ module.exports = ({
           n > +(f.max || 2000) ||
           (f.ids?.length && !f.ids.includes(u.id)) ||
           (content && (!u.active || !eligible(u, content))) ||
-          ["배정", "상태", "유형", "트랙", "로그인", "변경", "활동"].some(
+          ["상태", "유형", "트랙", "로그인", "변경", "활동"].some(
             (key) => f[key] && row[key] !== f[key],
           ))
       )
@@ -155,14 +153,11 @@ module.exports = ({
             numeric: true,
           }) * (f.desc ? -1 : 1),
       );
-    const active = list.filter((a) => a.u.active && a.u.assigned),
+    const active = list.filter((a) => a.u.active),
       count = (fn) => active.filter(fn).length;
-    const clicked = count((a) => a.row.누적클릭),
-      assigned = list.filter((a) => a.u.assigned).length;
+    const clicked = count((a) => a.row.누적클릭);
     const summary = {
       조회계정: list.length,
-      배정: assigned,
-      미배정: list.length - assigned,
       활성: active.length,
       비활성: list.length - active.length,
       중지: list.filter((a) => a.u.stopped).length,
@@ -254,7 +249,6 @@ module.exports = ({
           "max",
           "content",
           "id",
-          "배정",
           "상태",
           "유형",
           "트랙",
@@ -274,7 +268,7 @@ module.exports = ({
           조회조건: conditions || "전체",
           기준일: k(Date.now()),
           기간: (f.from || "처음") + " ~ " + (f.to || "현재"),
-          기준: "클릭과 활동은 조회 기간, 계정과 완료는 현재 상태. 참여율은 배정·활성 기준",
+          기준: "클릭과 활동은 조회 기간, 계정과 완료는 현재 상태. 참여율은 활성 계정 기준",
           분류: "미로그인→재설정→최초 미변경→미선택→미클릭→완료 미체크 순으로 한 번만 분류",
           ...summary,
         }).map(([지표, 값]) => ({ 지표, 값 })),

@@ -44,11 +44,11 @@ async function run() {
     [await hash(initial)],
   );
   await user("/main.html", null, 401);
-  await user("/login", { id, pw: initial }, 401);
   await admin("/login", { id: "operator", pw });
   const change = (action) =>
     admin("/manage/change", { action, ids: [id], pw, verified: true });
-  await change("배정");
+  await change("비활성");
+  await user("/login", { id, pw: initial }, 401);
   await change("활성");
   await user("/login", { id, pw: initial });
   await user("/main.html", null, 403);
@@ -63,7 +63,7 @@ async function run() {
   const report = await admin("/manage/report", {});
   assert.equal(report.total, 2000);
   assert.equal(report.users.length, 50);
-  assert.equal(report.summary.클릭참여율, "100.0%");
+  assert.equal(report.summary.클릭참여율, "0.1%");
   assert.equal(report.summary.활성클릭수, 2);
   const book = new (require("exceljs").Workbook)();
   await book.xlsx.load(await admin("/manage/report", { download: true, pw }));

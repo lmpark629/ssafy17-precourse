@@ -38,8 +38,10 @@ async function initialize(db, folder) {
       typeof p !== "string" ||
       !/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])[a-zA-Z0-9]{6}$/.test(p) ||
       seen.has(p) ||
-      assigned !== "미배정" ||
-      active !== "비활성화"
+      !(
+        (assigned === "미배정" && active === "비활성화") ||
+        (assigned === "활성화" && active === undefined)
+      )
     )
       throw Error("교육생 발급 정보 오류 " + (i + 2) + "행");
     seen.add(p);

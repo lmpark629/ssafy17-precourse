@@ -34,11 +34,7 @@ async function run() {
   const rows = b.worksheets[0].getSheetValues().slice(2);
   assert.equal(rows.length, 2000);
   const profile = await (await post("/manage/report", {}, admin)).json();
-  assert.equal(profile.summary.미배정, 2000);
-  assert.equal(profile.summary.활성, 0);
-  const ids = rows.slice(0, 50).map((r) => r[2]);
-  for (const action of ["배정", "활성"])
-    await post("/manage/change", { action, ids }, admin);
+  assert.equal(profile.summary.활성, 2000);
   const cookies = [];
   for (const [, n, id, initial] of rows.slice(0, 50)) {
     const c = await login({ id, pw: initial });

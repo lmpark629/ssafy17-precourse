@@ -8,7 +8,7 @@
     $("#issue").hidden = true;
     $("#recover").closest("label").hidden = true;
     $("#admin details p").textContent =
-      "발급 파일로 등록된 계정입니다. 활성화 전에 대상자를 확인하세요. 비밀번호 초기화와 엑셀 다운로드에는 관리자 재인증이 필요합니다.";
+      "발급 파일로 등록된 계정입니다. 기본 상태는 활성입니다. 비밀번호 초기화와 엑셀 다운로드에는 관리자 재인증이 필요합니다.";
   }
   const esc = (x) =>
     String(x ?? "")
@@ -61,7 +61,6 @@
   $("#resume").hidden = admin;
   $("#study").hidden = false;
   const choices = {
-    배정: ["배정", "미배정"],
     상태: ["활성", "비활성", "중지"],
     유형: ["전공", "비전공", "미선택"],
     트랙: ["AI Application Track", "Physical AI Track", "미선택"],
@@ -156,7 +155,7 @@
     $("#metrics").innerHTML =
       logs || detail
         ? ""
-        : '<h2>조회 현황 · 참여 지표는 배정 및 활성 기준</h2><div class="stats">' +
+        : '<h2>조회 현황 · 참여 지표는 활성 계정 기준</h2><div class="stats">' +
           Object.entries(d.summary)
             .map(
               ([k, v]) =>
@@ -287,9 +286,7 @@
     )
       return;
     if (
-      !confirm(
-        "미배정 계정 2,000개를 발급합니다. 파일을 안전한 곳에 저장하세요.",
-      )
+      !confirm("활성 계정 2,000개를 발급합니다. 파일을 안전한 곳에 저장하세요.")
     )
       return;
     const pw = $("#reauth").value;

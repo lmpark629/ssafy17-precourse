@@ -57,7 +57,7 @@ async function create(dir = "memory://", demo = true, issued = null) {
   const rows = async (sql, args = [], tx = db) =>
     (await tx.query(sql, args)).rows;
   if (!hosted)
-    await db.exec(`create table if not exists students(id text primary key,pw text not null,profile jsonb not null default '{"state":"최초","done":[],"marks":[],"active":false}');
+    await db.exec(`create table if not exists students(id text primary key,pw text not null,profile jsonb not null default '{"state":"최초","done":[],"marks":[],"active":true}');
 create table if not exists events(n bigserial primary key,id text,kind text,item text,typ text,track text,ts timestamptz default clock_timestamp());
 create index if not exists ev on events(id,n desc);
 create table if not exists login_sessions(token text primary key,id text not null,admin boolean not null,started bigint not null,touched bigint not null);
@@ -122,9 +122,10 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     tx.query("delete from login_sessions where id=$1", [id]);
   const allowed = (u) =>
     u?.active &&
-    u.assigned &&
     (demo || period(Date.now())) &&
-    (u.state === "변경" || Date.parse(u.until) > Date.now());
+    (u.state === "최초" ||
+      u.state === "변경" ||
+      Date.parse(u.until) > Date.now());
   const file = (res, name, buffer) =>
     res
       .attachment(
@@ -222,6 +223,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       )
     )[0];
     check(attempts.tries <= 10, 429);
+    let needsPassword = false;
     await db.transaction(async (tx) => {
       const u = isAdmin ? null : await get(id, tx);
       const good = await argon.verify(
@@ -232,10 +234,11 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       if (isAdmin) {
         await audit("로그인", "", tx);
       } else {
-        if (!u.assigned || !u.active) deny("inactive");
+        if (!u.active) deny("inactive");
         if (!demo && !period(now)) deny("period");
         if (!allowed(u)) deny("expired");
         u.last = stamp();
+        needsPassword = u.state !== "변경";
         u.first ||= u.last;
         await put(u, tx);
       }
@@ -260,6 +263,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       secure: hosted,
     }).json({
       admin: isAdmin,
+      needsPassword,
     });
   });
   app.use((q, r, next) => {
@@ -355,7 +359,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       const unused = async (tx) =>
         (
           await rows(
-            "select count(*)::int as n from students where not (profile ? 'assigned') and not (profile ? 'first')",
+            "select count(*)::int as n from students where not (profile ? 'first')",
             [],
             tx,
           )
@@ -371,7 +375,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
             "update students s set pw=t.pw from json_to_recordset($1::json) as t(id text,pw text) where s.id=t.id",
             [JSON.stringify(batch.accounts)],
           );
-          await audit("전원 미배정 재발급", "2000명", tx);
+          await audit("전원 미로그인 재발급", "2000명", tx);
         } else
           await tx.query(
             "insert into students(id,pw) select id,pw from json_to_recordset($1::json) as t(id text,pw text)",
@@ -390,7 +394,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   app.post("/manage/change", limit, async (q, r) => {
     const { ids, action, pw, verified } = q.body;
     check(
-      ["배정", "활성", "비활성", "중지", "초기화"].includes(action) &&
+      ["활성", "비활성", "중지", "초기화"].includes(action) &&
         Array.isArray(ids) &&
         ids.length &&
         ids.length <= 50 &&
@@ -409,20 +413,14 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         const u = await get(id, tx);
         check(u);
         const status = () =>
-          [
-            u.assigned ? "배정" : "미배정",
-            u.active ? "활성" : u.stopped ? "중지" : "비활성",
-            u.state,
-          ].join("/");
+          [u.active ? "활성" : u.stopped ? "중지" : "비활성", u.state].join(
+            "/",
+          );
         const before = status();
-        if (action === "배정") u.assigned ||= stamp();
-        else if (action === "활성") {
-          check(u.assigned);
+        if (action === "활성") {
           u.active = true;
           u.stopped = false;
           u.activated = stamp();
-          if (u.state === "최초")
-            u.until ||= new Date(Date.now() + 604800000).toISOString();
         } else if (action === "초기화") {
           check(u.active);
           u.pw = await hash(id);

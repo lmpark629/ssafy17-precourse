@@ -1490,3 +1490,4 @@ progress::-moz-progress-bar {
 }
 
 .preview-note {padding:10px 16px;text-align:center;font-size:14px;background:#fff5cc;color:#54420d;word-break:keep-all}
+#show-password{justify-self:end;background:transparent;border:0;color:#1555bf;font:inherit;font-size:14px;padding:6px 0;cursor:pointer}

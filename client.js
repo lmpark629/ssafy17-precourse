@@ -54,14 +54,15 @@ async function api(url, body, download = false) {
     if (res.status === 401) {
       const details = {
         inactive:
-          "이 계정은 아직 사용할 수 없어요. 운영자에게 배정과 활성화 상태를 확인해 주세요.",
+          "이 계정은 아직 사용할 수 없어요. 운영자에게 활성화 상태를 확인해 주세요.",
         period: "교육생 로그인 기간은 2026.12.19~2027.01.17(한국 시간)입니다.",
         expired:
           "임시 비밀번호가 만료되었습니다. 운영자에게 초기화를 요청하세요.",
       };
       const { reason } = await res.json();
       throw Error(
-        details[reason] || "아이디 또는 비밀번호가 일치하지 않습니다.",
+        details[reason] ||
+          "아이디 또는 비밀번호가 일치하지 않습니다. 비밀번호 보기로 영문 대소문자를 확인하세요.",
       );
     }
   }
@@ -112,6 +113,14 @@ if ($(".login-form") && location.protocol === "file:") {
   $(".login-note").textContent =
     "계정 로그인과 학습 기록 저장은 서버에서만 이용할 수 있어요.";
 } else if ($(".login-form")) {
+  const passwordInput = $("#sample-password");
+  const reveal = $("#show-password");
+  if (reveal)
+    reveal.onclick = () => {
+      const visible = passwordInput.type === "text";
+      passwordInput.type = visible ? "password" : "text";
+      reveal.textContent = visible ? "비밀번호 보기" : "비밀번호 숨기기";
+    };
   const admin = /^\/admin\/?$/.test(location.pathname);
   const form = $(".login-form"),
     loginButton = $(".login-submit");
@@ -154,9 +163,7 @@ if ($(".login-form") && location.protocol === "file:") {
         Object.fromEntries(new FormData(e.target)),
       );
       location.replace(
-        res.admin || (await api("/me")).state !== "변경"
-          ? "/panel"
-          : "/main.html#start",
+        res.admin || res.needsPassword ? "/panel" : "/main.html#start",
       );
     } catch (err) {
       pose(
