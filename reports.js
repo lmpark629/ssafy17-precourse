@@ -111,6 +111,7 @@ module.exports = ({
                   : "";
       const row = {
         아이디: u.id,
+        배정: u.assigned || u.activated || u.active ? "배정" : "미배정",
         상태: u.active ? "활성" : u.stopped ? "중지" : "비활성",
         유형: label(u.type),
         트랙: label(u.track),
@@ -139,7 +140,7 @@ module.exports = ({
           n > +(f.max || 2000) ||
           (f.ids?.length && !f.ids.includes(u.id)) ||
           (content && (!u.active || !eligible(u, content))) ||
-          ["상태", "유형", "트랙", "로그인", "변경", "활동"].some(
+          ["배정", "상태", "유형", "트랙", "로그인", "변경", "활동"].some(
             (key) => f[key] && row[key] !== f[key],
           ))
       )
@@ -249,6 +250,7 @@ module.exports = ({
           "max",
           "content",
           "id",
+          "배정",
           "상태",
           "유형",
           "트랙",

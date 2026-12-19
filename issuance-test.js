@@ -10,8 +10,8 @@ require("./issue")
     for (const [, i, id, p, a, s] of rows) {
       assert.equal(id, "ssafy17_" + String(i).padStart(4, "0"));
       assert.match(p, /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z0-9]{6}$/);
-      assert.equal(a, "활성화");
-      assert.equal(s, undefined);
+      assert.equal(a, "미배정");
+      assert.equal(s, "비활성화");
     }
     assert.equal(accounts.length, 2000);
     assert(

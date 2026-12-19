@@ -13,8 +13,9 @@
         ...Object.values(stage.byType || {}),
         ...Object.values(stage.byTrack || {}),
       ]) {
-        for (const item of items)
+        for (const item of items) {
           for (const link of item.links) link.key = "c" + index++;
+        }
       }
     }
     document.querySelector(".topbar-links").innerHTML =
@@ -28,8 +29,8 @@
   const screens = ["type", "track", "roadmap", "complete"];
   const screenNames = ["합격 유형", "합격 트랙", "학습 로드맵", "학습 완료"];
   const kindNames = {
-    required: "필수 학습",
-    optional: "자율 학습",
+    required: "필수학습",
+    optional: "자율학습",
     reference: "참고 자료",
   };
   const downloadUrls = new Map();
@@ -112,28 +113,19 @@
     return `<img class="character ${className}" src="assets/${pose}.png" alt="${html(alt)}" decoding="async">`;
   }
 
-  function welcome() {
-    return `<section class="welcome" aria-labelledby="title">
-    <div class="welcome-copy">
-      <p class="eyebrow"><span></span> 쌓피와 함께 시작하는 나의 SSAFY 첫걸음</p>
-      <h1 id="title" tabindex="-1">SSAFY 17기<br><em>합격을 축하합니다!</em></h1>
-      <p class="intro">쌓피와 함께 준비하는 SSAFY의 첫걸음.<br class="desktop-only"> 나에게 맞는 사전학습을 확인하고 새로운 시작을 준비해 보세요.</p>
-      <button class="button primary" type="button" data-action="${choice ? "resume" : "start"}">${choice ? "나의 학습 로드맵 이어가기" : "나의 사전학습 시작하기"} <span aria-hidden="true">→</span></button>
-    </div>
-    <div class="hero-art">
-      <div class="hero-orbit orbit-one" aria-hidden="true"></div><div class="hero-orbit orbit-two" aria-hidden="true"></div>
-      <span class="spark spark-large" aria-hidden="true">✦</span><span class="spark spark-small" aria-hidden="true">✧</span>
-      <span class="spark spark-dot" aria-hidden="true">✦</span>
-      ${character(allComplete() ? "victory" : "hero", poseAlt[allComplete() ? "victory" : "hero"], "hero-character")}
-    </div>
-  </section>
-  <ol class="welcome-path" aria-label="로드맵 이용 순서">
-    <li><span>1</span><div><strong>합격 유형</strong><small>전공·비전공 중 선택</small></div></li>
-    <li><span>2</span><div><strong>합격 트랙</strong><small>합격한 교육 트랙 선택</small></div></li>
-    <li><span>3</span><div><strong>학습 로드맵</strong><small>나의 학습 순서와 자료 확인</small></div></li>
-  </ol>`;
+  function examGuide() {
+    return `<aside class="exam-info"><div><h2>분반테스트 안내</h2><p>분반테스트는 STEP 2. 트랙별 기초 지식 이해 과정의 필수학습 콘텐츠를 바탕으로 출제됩니다.</p><p>본인의 합격 트랙에 해당하는 필수학습 범위를 확인하고 충분히 학습해 주시기 바랍니다.</p><p>Python은 모든 트랙의 AI 교육과정에 필요한 기초 과목으로, 분반테스트 이후의 교육과정 및 평가에도 활용되므로 반드시 학습해 주시기 바랍니다.</p><p>※ 분반테스트 관련 세부 안내는 SWEA Solving Club 내 별도의 공지사항을 확인해 주시기 바랍니다.</p></div>${character("notice", poseAlt.notice)}</aside>`;
   }
-
+  function welcome() {
+    return `<div class="orientation"><section class="intro17"><div>
+ <p class="eyebrow"><span></span>SSAFY 17기 예비 교육생 여러분, 환영합니다!</p><h1 tabindex="-1">SSAFY 17기 사전학습 소개</h1><p>본 사전학습은 SSAFY 17기 예비 교육생을 대상으로 진행되는 필수 과정입니다.</p><p>정규 교육과정에 앞서 필요한 SW·AI 기초 역량을 갖출 수 있도록 온라인 학습 콘텐츠로 구성되어 있습니다.</p><p>수학적 사고력, 트랙별 프로그래밍 기초 지식, 알고리즘 문제해결, AI 기초수학 및 최신 AI 트렌드를 학습하고, 생성형 AI를 활용한 실습을 통해 SW·AI 개발을 직접 경험할 수 있습니다.</p><p>합격 유형과 트랙에 따라 제공되는 필수학습 및 자율학습 콘텐츠를 확인하고, 정규 교육과정을 위한 기초 역량을 준비해 보세요.</p>
+ </div>${character("hero", poseAlt.hero)}</section>
+ <section class="term17"><h2>학습 기간</h2><strong>2026년 12월 23일 (수) ~ 2027년 1월 17일 (일)</strong></section>
+ <section class="steps17"><h2>사전학습 로드맵</h2><ol><li><b>STEP 1</b><h3>수학적 사고력 이해</h3><ul><li>논리적 사고와 문제해결을 위한 기초 역량 학습</li><li>합격 유형별 맞춤 학습</li></ul></li><li><b>STEP 2</b><h3>트랙별 기초 지식 이해</h3><ul><li>전 트랙 공통 Python 기초 학습</li><li>합격 트랙별 Java, C, C++ 등 프로그래밍 기초 학습</li></ul><strong class="exam-badge">필수학습만 · 분반테스트 출제 범위</strong></li><li><b>STEP 3</b><h3>알고리즘 유형별 사전학습</h3><ul><li>프로그래밍 기초 지식을 활용한 알고리즘 문제 풀이</li><li>SW전공/SW비전공에 따른 수준별 문제해결 학습</li></ul></li><li><b>STEP 4</b><h3>AI 기초 학습</h3><ul><li>최신 AI 트렌드 및 AI 활용 역량 학습</li><li>생성형 AI 체험과제</li><li>AI 기초수학 학습</li></ul></li></ol></section>
+ ${examGuide()}
+ <section class="honors"><h2>우수 학습자 선정 안내</h2><ol><li>생성형 AI 체험과제를 성실히 수행하고, 활용 후기를 인상적으로 작성한 교육생</li><li>SWEA Q&A 게시판에서 질문·답변·팁 공유 등 댓글 활동에 적극적으로 참여한 교육생</li><li>알고리즘 문제 풀이에 적극적으로 참여하고 우수한 성과를 보인 교육생</li><li>AI 기초수학 콘텐츠를 꾸준히 학습한 교육생</li></ol></section>
+ <button type="button" class="button primary begin17" data-action="${choice ? "resume" : "start"}">사전학습 시작하기! <span aria-hidden="true">→</span></button></div>`;
+  }
   function selection() {
     const isType = screen === "type";
     const field = isType ? "type" : "track";
@@ -195,13 +187,15 @@
     return `<a class="resource" data-link="${item.key}" href="${html(item.url)}" target="_blank" rel="noopener noreferrer">${html(item.label)} <span aria-hidden="true">↗</span><span class="visually-hidden"> (새 탭)</span></a>`;
   }
 
-  function section(item, audience) {
+  function section(item, audience, stage) {
     return `<section class="material">
     <h4>${html(item.title)}</h4>
+ ${stage.id === "languages" && item.kind === "required" ? '<div class="exam-tags"><span class="kind required">필수학습</span><strong class="exam-badge">분반테스트 출제 범위</strong></div>' : ""}
     ${audience ? `<p class="material-audience">${html(audience)}</p>` : ""}
     ${item.lines.length ? `<ul class="material-lines">${item.lines.map((line) => `<li>${html(line)}</li>`).join("")}</ul>` : ""}
     ${item.notice ? `<p class="notice">${html(item.notice)}</p>` : ""}
-    ${item.links.length ? `<div class="resources">${item.links.map((link) => resource(link) + '<button class="mark" data-mark="' + link.key + '" aria-pressed="' + marks.has(link.key) + '">' + (marks.has(link.key) ? "✓ 완료 취소" : "자료 완료") + "</button>").join("")}</div>` : ""}
+    ${!item.links.length && item.unitKey ? `<button class="mark" data-mark="${item.unitKey}" aria-pressed="${marks.has(item.unitKey)}">${marks.has(item.unitKey) ? "✓ 완료 취소" : "학습 완료"}</button>` : ""}
+    ${item.links.length ? `<div class="resources">${item.links.map((link) => '<div class="learning-unit">' + resource(link) + '<button class="mark" data-mark="' + link.key + '" aria-pressed="' + marks.has(link.key) + '">' + (marks.has(link.key) ? "✓ 완료 취소" : "학습 완료") + "</button></div>").join("")}</div>` : ""}
   </section>`;
   }
 
@@ -222,7 +216,7 @@
         const matches = items.filter(([item]) => item.kind === kind);
         return matches.length
           ? `<div class="materials-group"><h3><span class="kind ${kind}">${label}</span></h3>
-      ${matches.map(([item, audience]) => section(item, audience)).join("")}</div>`
+      ${matches.map(([item, audience]) => section(item, audience, stage)).join("")}</div>`
           : "";
       })
       .join("");
@@ -285,8 +279,8 @@
         <div class="selection-summary"><span>${html(sourceType(choice.type).label)}</span><span>${html(sourceTrack(choice.track).label)}</span><button type="button" class="text-button" data-action="edit">선택 수정</button></div>
       </div>
       <div class="progress-box">
-        <strong>나의 학습 진행률</strong>
-        <progress id="progress-bar" aria-label="나의 학습 진행률" max="1" value="0"></progress>
+        <strong>단계별 진행률</strong>
+        <progress id="progress-bar" aria-label="단계별 진행률" max="1" value="0"></progress>
         <p id="progress-text" role="status"></p>
       </div>
     </section>
@@ -324,18 +318,18 @@
           </div>
           <details data-step="${html(stage.id)}"${openSteps.has(stage.id) ? " open" : ""}>
             <summary>학습 내용과 자료 보기 <span aria-hidden="true"></span></summary>
-            <div class="stage-materials">${stageMaterials(stage)}</div>
+            <div class="stage-materials">${stage.id === "languages" ? examGuide() : ""}${stageMaterials(stage)}</div>
           </details>
           <div class="stage-actions">
             <span class="status">${checked ? "✓ 학습 완료" : "학습 전"}</span>
-            <button type="button" class="button small completion" data-action="toggle" data-id="${html(stage.id)}" aria-label="${html(stage.title)} 학습 완료 체크" aria-pressed="${checked}">${checked ? "완료 취소" : "학습 완료 체크"}</button>
+            <button type="button" class="button small completion" data-action="toggle" data-id="${html(stage.id)}" aria-label="${html(stage.title)} 단계 완료 체크" aria-pressed="${checked}">${checked ? "완료 취소" : "단계 완료 체크"}</button>
           </div>
         </article>
       </li>`;
       })
       .join("")}</ol>
     ${allComplete() ? `<aside class="guide celebration-guide">${character("victory", poseAlt.victory)}<p><strong>모든 단계의 완료를 체크했어요!</strong></p><button class="button primary small" type="button" data-action="show-complete">완료 화면 보기</button></aside>` : ""}
-    <p class="storage-note">${preview ? "미리보기 기록은 이 창에서만 유지돼요." : "선택과 완료 기록은 내 계정에 저장돼요."} 자료 완료와 단계 완료는 각각 체크해 주세요.</p>`;
+    <p class="storage-note">${preview ? "미리보기 기록은 이 창에서만 유지돼요." : "선택과 완료 기록은 내 계정에 저장돼요."} 콘텐츠 완료와 단계 완료는 각각 체크해 주세요.</p>`;
   }
 
   function complete() {
@@ -467,7 +461,7 @@
         card.querySelector(".status").textContent = checked
           ? "✓ 학습 완료"
           : "학습 전";
-        control.textContent = checked ? "완료 취소" : "학습 완료 체크";
+        control.textContent = checked ? "완료 취소" : "단계 완료 체크";
         control.setAttribute("aria-pressed", String(checked));
         document.querySelector(".celebration-guide")?.remove();
 
@@ -477,9 +471,11 @@
     }
   });
 
-  if (location.hash === "#start") {
+  if (location.hash === "#intro") {
+    go("home");
+  } else if (location.hash === "#start") {
     history.replaceState(null, "", location.href.split("#")[0]);
-    go(choice ? "roadmap" : "type");
+    go(choice ? "roadmap" : "home");
   } else {
     render();
   }
@@ -508,7 +504,7 @@
       await send(on ? "완료" : "취소", key);
       if (on) marks.add(key);
       else marks.delete(key);
-      b.textContent = on ? "✓ 완료 취소" : "자료 완료";
+      b.textContent = on ? "✓ 완료 취소" : "학습 완료";
       b.setAttribute("aria-pressed", on);
       if (screen === "roadmap") updateProgress();
     } finally {

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
   <head>
+    <link rel="icon" href="/assets/welcome.png" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SSAFY 17기 · 사전학습</title>
@@ -12,6 +13,7 @@
     <header class="topbar">
       <div class="shell topbar-inner">
         <strong>SSAFY 17기</strong
+        ><a href="/main.html#intro" id="info-link" hidden>학습 안내</a
         ><a href="/main.html#start" id="resume" hidden>로드맵으로</a
         ><button class="topbar-login" id="logout">로그아웃</button>
       </div>
@@ -20,8 +22,9 @@
       <section class="intro">
         <img src="assets/idea.png" alt="아이디어를 떠올린 쌓피" />
         <h1></h1>
-        <p>2026.12.19 ~ 2027.01.17 · 한국 시간</p>
+        <p>학습 기간 · 2026.12.23 ~ 2027.01.17 · 한국 시간</p>
       </section>
+      <section hidden id="my-progress"></section>
       <form hidden id="password" method="post">
         <h2>비밀번호 변경</h2>
         <p>
@@ -65,7 +68,7 @@
             >관리자 재인증
             <input type="password" id="reauth" autocomplete="off" /></label
           ><label
-            ><input type="checkbox" id="recover" />전원 미로그인 시 분실 파일
+            ><input type="checkbox" id="recover" />전원 미배정 시 분실 파일
             재발급</label
           ><button id="issue">최초 발급 엑셀</button>
         </details>
@@ -82,8 +85,9 @@
           ><button type="reset">조건 지우기</button>
         </form>
         <div id="actions">
-          <button id="all">현재 페이지 전체 선택</button><button>활성</button
-          ><button>비활성</button><button>중지</button><button>초기화</button>
+          <button id="all">현재 페이지 전체 선택</button><button>배정</button
+          ><button>활성</button><button>비활성</button><button>중지</button
+          ><button>초기화</button>
         </div>
         <select id="sheet" aria-label="보고서">
           <option value="0">종합 보고서</option>

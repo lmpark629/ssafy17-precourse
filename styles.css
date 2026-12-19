@@ -1485,5 +1485,318 @@ progress::-moz-progress-bar {
   }
 }
 
-.preview-note {padding:10px 16px;text-align:center;font-size:14px;background:#fff5cc;color:#54420d;word-break:keep-all}
-#show-password{justify-self:end;background:transparent;border:0;color:#1555bf;font:inherit;font-size:14px;padding:6px 0;cursor:pointer}
+.preview-note {
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 14px;
+  background: #fff5cc;
+  color: #54420d;
+  word-break: keep-all;
+}
+#show-password {
+  justify-self: end;
+  background: transparent;
+  border: 0;
+  color: #1555bf;
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+/* 17기 학습 안내와 개인 이수율 */
+.login-footer {
+  text-align: center;
+  padding: 0 0 20px;
+}
+.login-footer .login-home {
+  font-size: 12px;
+  font-weight: 500;
+  border: 0;
+  background: none;
+  color: #5c4a22;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.orientation,
+.exam-info,
+.rates {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.orientation {
+  display: grid;
+  gap: 32px;
+  padding: 20px 0 44px;
+  letter-spacing: -0.025em;
+}
+.orientation h2,
+.exam-info h2 {
+  font-size: clamp(21px, 2.1vw, 27px);
+  letter-spacing: -0.045em;
+  line-height: 1.4;
+}
+.intro17,
+.exam-info {
+  display: grid;
+  grid-template-columns: 1fr 23%;
+  align-items: center;
+  gap: 32px;
+  padding: clamp(22px, 4vw, 48px);
+  border: 1px solid #ebdfbe;
+  border-radius: 26px;
+  background: white;
+}
+.intro17 h1 {
+  font-size: clamp(27px, 3.6vw, 46px);
+  line-height: 1.25;
+  letter-spacing: -0.055em;
+  margin: 14px 0 20px;
+}
+.intro17 p,
+.exam-info p {
+  line-height: 1.75;
+  margin: 9px 0 0;
+  font-size: 15px;
+  color: #404957;
+}
+.intro17 .eyebrow {
+  font-weight: 750;
+  color: #1358ac;
+  margin: 0;
+}
+.intro17 img,
+.exam-info img {
+  width: 100%;
+  max-height: 245px;
+  object-fit: contain;
+}
+.term17 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: var(--primary);
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: -18px;
+  text-align: center;
+}
+.term17 h2 {
+  font-size: 16px;
+}
+.term17 strong {
+  font-size: clamp(17px, 2vw, 24px);
+}
+.steps17 ol,
+.honors ol,
+.rates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps17 ol > li,
+.honors li,
+.rates article {
+  position: relative;
+  padding: 22px 18px;
+  border: 1px solid #e9e2d0;
+  background: white;
+  border-radius: 18px;
+}
+.steps17 ol > li:not(:last-child):after {
+  content: "→";
+  position: absolute;
+  top: 45%;
+  right: -23px;
+  border-radius: 50%;
+  background: var(--primary);
+  width: 26px;
+  text-align: center;
+  font-weight: 800;
+  z-index: 1;
+}
+.steps17 b {
+  font-size: 13px;
+  color: #1358ac;
+  letter-spacing: 0.04em;
+}
+.steps17 h3 {
+  margin: 9px 0 12px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.steps17 ul {
+  padding-left: 17px;
+  list-style: disc;
+}
+.steps17 ul li,
+.honors li {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.steps17 ul li {
+  margin-bottom: 6px;
+  color: #505b6b;
+}
+.steps17 ol > li:nth-child(2) {
+  border-color: #77b8ff;
+  background: #f1f8ff;
+}
+.exam-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #124788;
+  background: #dcedff;
+  line-height: 1.5;
+}
+.exam-info {
+  background: #ebf5ff;
+  border-color: #c1dffd;
+  grid-template-columns: 1fr 15%;
+  padding: clamp(18px, 3vw, 32px);
+}
+.exam-info h2,
+.exam-info p:first-of-type {
+  color: #104f9a;
+  font-weight: 800;
+}
+.exam-info p:last-child {
+  font-size: 14px;
+}
+.exam-tags,
+.learning-unit {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  min-width: 0;
+}
+.learning-unit {
+  width: 100%;
+  justify-content: space-between;
+  border-bottom: 1px solid #eee9dc;
+  padding-bottom: 6px;
+}
+.learning-unit .resource {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.honors ol,
+.rates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  counter-reset: honor;
+}
+.honors li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  counter-increment: honor;
+  font-weight: 600;
+}
+.honors li:before {
+  content: counter(honor);
+  background: var(--light);
+  border-radius: 50%;
+  flex: none;
+  width: 32px;
+  line-height: 32px;
+  text-align: center;
+}
+.begin17 {
+  justify-self: center;
+  min-height: 58px;
+  min-width: min(100%, 300px);
+  font-size: 18px;
+}
+.rates article {
+  padding: 24px;
+}
+.rates article h2 {
+  margin: 0 0 12px;
+}
+.rates strong {
+  font-size: 28px;
+}
+.rates progress {
+  display: block;
+  margin-top: 10px;
+  width: 100%;
+}
+.rates p {
+  margin-bottom: 0;
+}
+#my-progress + details {
+  padding: 15px 0;
+  border-top: 1px solid #ddd6bf;
+}
+#my-progress + details form {
+  display: grid;
+  gap: 10px;
+  max-width: 500px;
+}
+#my-progress + details input {
+  width: 100%;
+}
+@media (max-width: 900px) {
+  .steps17 ol,
+  .honors ol {
+    grid-template-columns: 1fr;
+  }
+  .steps17 ol > li:not(:last-child):after {
+    top: auto;
+    bottom: -22px;
+    right: calc(50% - 13px);
+    transform: rotate(90deg);
+  }
+  .intro17,
+  .exam-info {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .intro17 img,
+  .exam-info img {
+    max-height: 110px;
+  }
+  .orientation {
+    gap: 24px;
+  }
+  .term17 {
+    flex-direction: column;
+    gap: 6px;
+    margin-top: -10px;
+  }
+}
+@media (max-width: 650px) {
+  .rates {
+    grid-template-columns: 1fr;
+  }
+  .topbar-inner {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-block: 10px;
+  }
+  .topbar-links {
+    margin-left: auto;
+    gap: 6px;
+  }
+  .topbar-links .topbar-login,
+  #info-link,
+  #resume {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .panel .intro {
+    overflow-wrap: anywhere;
+  }
+  .intro17 p,
+  .exam-info p {
+    font-size: 14px;
+  }
+}

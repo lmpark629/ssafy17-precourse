@@ -67,19 +67,18 @@ async function generate() {
       순번: i,
       "교육생 아이디": "ssafy17_" + String(i).padStart(4, "0"),
       "최초 발급 비밀번호": p,
-      "계정 활성 상태": "활성화",
+      "계정 배정 상태": "미배정",
+      "계정 활성 상태": "비활성화",
     });
   }
   for (let i = 0; i < 2000; i += 4)
     await Promise.all(
-      rows
-        .slice(i, i + 4)
-        .map(async (r) =>
-          accounts.push({
-            id: r["교육생 아이디"],
-            pw: await hash(r["최초 발급 비밀번호"]),
-          }),
-        ),
+      rows.slice(i, i + 4).map(async (r) =>
+        accounts.push({
+          id: r["교육생 아이디"],
+          pw: await hash(r["최초 발급 비밀번호"]),
+        }),
+      ),
     );
   sheet(book, "최초 발급", rows);
   return { accounts, file: await book.xlsx.writeBuffer() };

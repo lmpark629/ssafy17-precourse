@@ -48,7 +48,8 @@ async function run() {
   await admin("/login", { id: "operator", pw });
   const change = (action) =>
     admin("/manage/change", { action, ids: [id], pw, verified: true });
-  await change("비활성");
+  await admin("/manage/change", { action: "활성", ids: [id] }, 409);
+  await change("배정");
   await user("/login", { id, pw: initial }, 401);
   await change("활성");
   await user("/login", { id, pw: initial });
@@ -57,14 +58,43 @@ async function run() {
   await user("/login", { id, pw: next });
   await user("/manage/report", {}, 403);
   await user("/main.html");
+  await admin("/progress", null, 403);
+  assert.deepEqual(
+    (await user("/progress")).progress.map((x) => x.percent),
+    [null, null],
+  );
   const choice = { type: "major", track: "application" };
-  for (const kind of ["선택", "클릭", "클릭", "완료"])
+  await user("/learn", { kind: "선택", ...choice });
+  await user(
+    "/learn",
+    { kind: "완료", id: "ssafy17_0002", key: "c0", ...choice },
+    403,
+  );
+  await user("/learn", { kind: "완료", key: "c3", ...choice }, 400);
+  const counts = async () =>
+    (await user("/progress")).progress.map((x) => x.completed);
+  for (const kind of ["클릭", "클릭"])
     await user("/learn", { ...choice, kind, key: "c0" });
+  assert.deepEqual(await counts(), [0, 0]);
+  for (const key of ["c0", "c0", "c1"])
+    await user("/learn", { ...choice, kind: "완료", key });
+  assert.deepEqual(await counts(), [1, 1]);
+  await user("/learn", { ...choice, kind: "취소", key: "c1" });
+  assert.deepEqual(await counts(), [1, 0]);
+  assert.deepEqual(
+    (await user("/progress?id=ssafy17_0002")).progress.map((x) => x.completed),
+    [1, 0],
+  );
+  assert.deepEqual(
+    (await db.query("select profile from students where id='ssafy17_0002'"))
+      .rows[0].profile.marks,
+    [],
+  );
   await user("/learn", { ...choice, kind: "단계완료", key: "thinking/major/" });
   const report = await admin("/manage/report", {});
   assert.equal(report.total, 2000);
   assert.equal(report.users.length, 50);
-  assert.equal(report.summary.클릭참여율, "0.1%");
+  assert.equal(report.summary.클릭참여율, "100.0%");
   assert.equal(report.summary.활성클릭수, 2);
   const book = new (require("exceljs").Workbook)();
   await book.xlsx.load(await admin("/manage/report", { download: true, pw }));
@@ -76,7 +106,7 @@ async function run() {
   await user("/history", {}, 403);
   await user("/password", { pw: id, next, confirm: next });
   await user("/login", { id, pw: next });
-  assert.equal((await user("/history", {})).events.length, 5);
+  assert.equal((await user("/history", {})).events.length, 8);
   await change("비활성");
   await user("/me", null, 401);
   const limited = client();

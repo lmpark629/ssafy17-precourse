@@ -1,14 +1,12 @@
 (async () => {
-  const me = await fetch("/me");
-  if (me.status === 401) return location.replace("/");
-  const admin = me.status === 403,
-    u = admin ? null : await me.json();
+  const { admin } = await api("/session-role");
+  const u = admin ? null : await api("/me");
   const { issued } = admin ? await api("/admin-state") : {};
   if (issued) {
     $("#issue").hidden = true;
     $("#recover").closest("label").hidden = true;
     $("#admin details p").textContent =
-      "발급 파일로 등록된 계정입니다. 기본 상태는 활성입니다. 비밀번호 초기화와 엑셀 다운로드에는 관리자 재인증이 필요합니다.";
+      "발급 파일로 등록된 계정입니다. 신규 계정은 배정한 후 활성화하세요. 비밀번호 초기화와 엑셀 다운로드에는 관리자 재인증이 필요합니다.";
   }
   const esc = (x) =>
     String(x ?? "")
@@ -59,10 +57,34 @@
     return;
   }
   $("#resume").hidden = admin;
+
+  if (!admin) {
+    $("#info-link").hidden = false;
+    const { progress, type, track } = await api("/progress");
+    const box = $("#my-progress");
+    box.innerHTML = `<p class="my-choice">${type ? esc(type) + " · " + esc(track) : "학습 안내에서 합격 유형과 트랙을 선택해 주세요."}</p>
+    <div class="rates">${progress
+      .map(({ kind, total, completed, percent }) => {
+        const label =
+          kind === "required" ? "필수학습 이수율" : "자율학습 이수율";
+        return `<article><h2>${label}</h2>${total ? `<strong>${percent}%</strong><progress aria-label="${label}" max="${total}" value="${completed}"></progress><p>${completed} / ${total}개 학습 완료</p>` : "<p>해당 없음</p>"}</article>`;
+      })
+      .join(
+        "",
+      )}</div><p>직접 학습 완료를 체크한 콘텐츠로 계산한 자기 점검용 지표입니다. 외부 사이트의 실제 이수 여부나 분반테스트 성적과는 무관합니다.</p>`;
+    box.hidden = false;
+    const details = document.createElement("details");
+    details.innerHTML = "<summary>비밀번호 변경</summary>";
+    box.after(details);
+    details.append($("#password"));
+    if (!type) $("#resume").hidden = true;
+    return;
+  }
   $("#study").hidden = false;
   const choices = {
+    배정: ["배정", "미배정"],
     상태: ["활성", "비활성", "중지"],
-    유형: ["전공", "비전공", "미선택"],
+    유형: ["SW전공", "SW비전공", "미선택"],
     트랙: ["AI Application Track", "Physical AI Track", "미선택"],
     로그인: ["로그인", "미로그인"],
     변경: ["최초", "변경", "재설정"],
@@ -138,15 +160,8 @@
     };
   }
   async function show() {
-    const detail = !admin || id;
-    const d = logs
-      ? {}
-      : await api(admin ? "/manage/report" : "/history", params());
-    if (!admin)
-      pose(
-        $(".intro img"),
-        d.users[0]?.전체단계 === "완료" ? "graduate" : "heart",
-      );
+    const detail = Boolean(id);
+    const d = logs ? {} : await api("/manage/report", params());
     const rows = logs
       ? await api("/manage/audit", { page })
       : detail
@@ -169,7 +184,7 @@
         logs
           ? "관리자 감사 로그"
           : detail
-            ? "나의 활동 기록".replace("나의", id || "나의")
+            ? id + " 활동 기록"
             : "교육생 " + d.total + "명 · 아이디로 상세 보기",
         rows,
         !logs && !detail,
@@ -286,7 +301,9 @@
     )
       return;
     if (
-      !confirm("활성 계정 2,000개를 발급합니다. 파일을 안전한 곳에 저장하세요.")
+      !confirm(
+        "미배정 계정 2,000개를 발급합니다. 파일을 안전한 곳에 저장하세요.",
+      )
     )
       return;
     const pw = $("#reauth").value;

@@ -61,7 +61,7 @@ async function initialize(db, folder) {
       throw Error("기존 데이터가 있어 중단합니다.");
     await tx.query("insert into local_admin(id,pw) values ($1,$2)", [id, pw]);
     await tx.query(
-      "insert into students(id,pw) select id,pw from json_to_recordset($1::json) as t(id text,pw text)",
+      "insert into students(id,pw,profile) select id,pw,jsonb_build_object('state','최초','active',false,'marks',jsonb_build_array(),'done',jsonb_build_array()) from json_to_recordset($1::json) as t(id text,pw text)",
       [JSON.stringify(accounts)],
     );
     await tx.query("insert into audit(actor,action,target) values ($1,$2,$3)", [

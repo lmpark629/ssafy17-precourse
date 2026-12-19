@@ -3,7 +3,7 @@ window.SSAFY_LEARNING = {
   "types": [
     {
       "id": "major",
-      "label": "전공",
+      "label": "SW전공",
       "detail": "SW전공으로 합격했어요",
       "tracks": [
         "application",
@@ -12,7 +12,7 @@ window.SSAFY_LEARNING = {
     },
     {
       "id": "other",
-      "label": "비전공",
+      "label": "SW비전공",
       "detail": "SW비전공으로 합격했어요",
       "tracks": [
         "application",
@@ -130,7 +130,7 @@ window.SSAFY_LEARNING = {
               "url": "https://bit.ly/4bFdMkh"
             }
           ],
-          "notice": "Python은 AI 교육과정의 필수 기초 과목이에요. 분반테스트와 이후 평가에도 출제되므로 입과 전에 꼭 학습해 주세요."
+          "notice": "Python은 모든 트랙의 AI 교육과정에 필요한 기초 과목으로, 분반테스트 이후의 교육과정 및 평가에도 활용되므로 반드시 학습해 주시기 바랍니다."
         },
         {
           "title": "Java 입문 및 제어문 · 생활코딩",
@@ -422,7 +422,7 @@ window.SSAFY_LEARNING = {
           "notice": "생성형 AI 실습에는 선택한 AI 서비스의 무료 계정이 필요해요."
         },
         {
-          "title": "AI 기초수학",
+          "unitKey": "unit-ai-math", "title": "AI 기초수학",
           "kind": "required",
           "lines": [
             "[통계] 1. 경우의 수와 확률 기초",
@@ -464,7 +464,7 @@ window.SSAFY_LEARNING = {
           ]
         },
         {
-          "title": "학습 정원 추가 커스터마이징",
+          "unitKey": "unit-ai-garden", "title": "학습 정원 추가 커스터마이징",
           "kind": "optional",
           "lines": [
             "색상·폰트·이모지를 활용해 나만의 테마를 만들거나 기능을 더 다듬어 보세요."

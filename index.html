@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="ko">
   <head>
+    <link rel="icon" href="/assets/welcome.png" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#FFD650" />
     <title>사전학습 로그인 | SSAFY 17기</title>
     <link rel="stylesheet" href="styles.css" />
-    <script defer src="client.js?v=retry2"></script>
+    <script defer src="client.js?v=guide17"></script>
   </head>
   <body class="login-page">
     <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -20,7 +21,6 @@
           <span class="login-brand-mark" aria-hidden="true"></span>
           <span class="brand-name">SSAFY <span>17기</span></span>
         </a>
-        <a class="login-home" href="index.html">사전학습 홈</a>
       </div>
     </header>
     <main class="login-main" id="main" tabindex="-1">
@@ -32,7 +32,9 @@
           decoding="async"
         />
         <h1 id="login-title">사전학습 로그인</h1>
-        <p class="login-intro">2026.12.19 ~ 2027.01.17 · 한국 시간</p>
+        <p class="login-intro">
+          학습 기간 · 2026.12.23 ~ 2027.01.17 · 한국 시간
+        </p>
         <form class="login-form" method="post">
           <label for="sample-id">아이디</label>
           <input
@@ -64,5 +66,8 @@
         </p>
       </section>
     </main>
+    <footer class="login-footer">
+      <a class="login-home" href="/admin">관리자 로그인</a>
+    </footer>
   </body>
 </html>

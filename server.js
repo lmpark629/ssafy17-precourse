@@ -18,12 +18,39 @@ for (const s of data.stages)
         link.key = "c" + catalog.length;
         catalog.push({
           key: link.key,
+          kind: item.kind,
           stage: s.id,
           title: s.title,
           name: item.title + " · " + link.label,
           target,
         });
       }
+// Append non-link units after assigning legacy cN keys.
+for (const stage of data.stages)
+  for (const item of stage.common)
+    if (item.unitKey)
+      catalog.push({
+        key: item.unitKey,
+        stage: stage.id,
+        title: stage.title,
+        name: item.title,
+        kind: item.kind,
+        target: "common",
+      });
+function progress(u) {
+  const marked = new Set(u.marks);
+  return ["required", "optional"].map((kind) => {
+    const units = catalog.filter((c) => c.kind === kind && eligible(u, c));
+    const total = units.length,
+      completed = units.filter((c) => marked.has(c.key)).length;
+    return {
+      kind,
+      total,
+      completed,
+      percent: total ? Math.round((100 * completed) / total) : null,
+    };
+  });
+}
 const valid = (type, track) =>
   data.types.some((t) => t.id === type && t.tracks.includes(track));
 const eligible = (u, c) =>
@@ -57,7 +84,7 @@ async function create(dir = "memory://", demo = true, issued = null) {
   const rows = async (sql, args = [], tx = db) =>
     (await tx.query(sql, args)).rows;
   if (!hosted)
-    await db.exec(`create table if not exists students(id text primary key,pw text not null,profile jsonb not null default '{"state":"최초","done":[],"marks":[],"active":true}');
+    await db.exec(`create table if not exists students(id text primary key,pw text not null,profile jsonb not null default '{"state":"최초","done":[],"marks":[],"active":false}');
 create table if not exists events(n bigserial primary key,id text,kind text,item text,typ text,track text,ts timestamptz default clock_timestamp());
 create index if not exists ev on events(id,n desc);
 create table if not exists login_sessions(token text primary key,id text not null,admin boolean not null,started bigint not null,touched bigint not null);
@@ -286,6 +313,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     if (q.s.admin) await audit("로그아웃");
     r.clearCookie("sid").json({});
   });
+  app.get("/session-role", (q, r) => r.json({ admin: q.s.admin }));
   app.get("/panel", (q, r) => r.sendFile(__dirname + "/panel.html"));
   app.get("/admin-state", async (q, r) => {
     check(q.s.admin, 403);
@@ -368,7 +396,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       const unused = async (tx) =>
         (
           await rows(
-            "select count(*)::int as n from students where not (profile ? 'first')",
+            "select count(*)::int as n from students where not (profile ? 'first') and not (profile ? 'assigned') and not (profile ? 'activated')",
             [],
             tx,
           )
@@ -387,7 +415,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
           await audit("전원 미로그인 재발급", "2000명", tx);
         } else
           await tx.query(
-            "insert into students(id,pw) select id,pw from json_to_recordset($1::json) as t(id text,pw text)",
+            "insert into students(id,pw,profile) select id,pw,jsonb_build_object('state','최초','active',false,'marks',jsonb_build_array(),'done',jsonb_build_array()) from json_to_recordset($1::json) as t(id text,pw text)",
             [JSON.stringify(batch.accounts)],
           );
         await audit("최초 발급 엑셀 생성", "2000", tx);
@@ -403,7 +431,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   app.post("/manage/change", limit, async (q, r) => {
     const { ids, action, pw, verified } = q.body;
     check(
-      ["활성", "비활성", "중지", "초기화"].includes(action) &&
+      ["배정", "활성", "비활성", "중지", "초기화"].includes(action) &&
         Array.isArray(ids) &&
         ids.length &&
         ids.length <= 50 &&
@@ -422,11 +450,16 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         const u = await get(id, tx);
         check(u);
         const status = () =>
-          [u.active ? "활성" : u.stopped ? "중지" : "비활성", u.state].join(
-            "/",
-          );
+          [
+            u.assigned || u.activated || u.active ? "배정" : "미배정",
+            u.active ? "활성" : u.stopped ? "중지" : "비활성",
+            u.state,
+          ].join("/");
         const before = status();
-        if (action === "활성") {
+        if (action === "배정") {
+          u.assigned ||= stamp();
+        } else if (action === "활성") {
+          check(u.assigned || u.activated || u.active, 409);
           u.active = true;
           u.stopped = false;
           u.activated = stamp();
@@ -502,6 +535,13 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     check(q.user.state === "변경", 403);
     next();
   });
+  app.get("/progress", (q, r) =>
+    r.json({
+      progress: progress(q.user),
+      type: data.types.find((x) => x.id === q.user.type)?.label,
+      track: data.tracks.find((x) => x.id === q.user.track)?.label,
+    }),
+  );
   app.get("/learning-data.js", (q, r) =>
     r.type("js").send("window.SSAFY_LEARNING=" + JSON.stringify(data)),
   );
@@ -509,6 +549,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     app.get("/" + name, (q, r) => r.sendFile(__dirname + "/" + name));
   app.post("/learn", async (q, r) => {
     const { kind, key, type, track } = q.body;
+    check(!("id" in q.body), 403);
     await db.transaction(async (tx) => {
       const u = await get(q.s.id, tx);
       check(
