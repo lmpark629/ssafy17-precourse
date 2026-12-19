@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script defer src="learning-data.js"></script>
     <script defer src="client.js"></script>
+    <script defer src="guide.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -31,8 +32,20 @@
           <span class="brand-name">SSAFY <span>17기</span></span>
         </button>
         <div class="topbar-links">
-          <button class="topbar-login" data-action="home" type="button">
-            학습 안내</button
+          <button
+            class="topbar-login"
+            data-guide="home"
+            data-action="home"
+            type="button"
+          >
+            사전학습 안내</button
+          ><button
+            class="topbar-login"
+            data-guide="exam"
+            data-action="exam"
+            type="button"
+          >
+            분반테스트 안내</button
           ><a class="topbar-login" href="/panel">마이페이지</a
           ><button id="logout" class="topbar-login">로그아웃</button>
         </div>

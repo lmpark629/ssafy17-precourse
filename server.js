@@ -314,6 +314,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     r.clearCookie("sid").json({});
   });
   app.get("/session-role", (q, r) => r.json({ admin: q.s.admin }));
+  app.get("/guide.js", (q, r) => r.sendFile(__dirname + "/guide.js"));
   app.get("/panel", (q, r) => r.sendFile(__dirname + "/panel.html"));
   app.get("/admin-state", async (q, r) => {
     check(q.s.admin, 403);
@@ -522,6 +523,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         403,
       );
       u.pw = await hash(next);
+      if (u.state === "최초") u.guideStarted = true;
       u.state = "변경";
       u.changed = stamp();
       u.initial ||= u.changed;
@@ -534,6 +536,18 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   app.use((q, r, next) => {
     check(q.user.state === "변경", 403);
     next();
+  });
+  app.post("/guide-start", async (q, r) => {
+    await db.transaction(async (tx) => {
+      const u = await get(q.s.id, tx);
+      check(
+        allowed(u) && u.state === "변경" && (await validSession(q, tx)),
+        403,
+      );
+      u.guideStarted = true;
+      await put(u, tx);
+    });
+    r.json({});
   });
   app.get("/progress", (q, r) =>
     r.json({

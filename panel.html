@@ -7,17 +7,32 @@
     <title>SSAFY 17기 · 사전학습</title>
     <link rel="stylesheet" href="/styles.css" />
     <script defer src="/client.js"></script>
+    <script defer src="/guide.js"></script>
     <script defer src="/panel.js"></script>
   </head>
   <body>
     <header class="topbar">
       <div class="shell topbar-inner">
         <strong>SSAFY 17기</strong
-        ><a href="/main.html#intro" id="info-link" hidden>학습 안내</a
+        ><a
+          href="/main.html#intro"
+          class="topbar-login"
+          data-guide="home"
+          id="info-link"
+          hidden
+          >사전학습 안내</a
+        ><a
+          class="topbar-login"
+          data-guide="exam"
+          id="exam-link"
+          hidden
+          href="/main.html#exam"
+          >분반테스트 안내</a
         ><a href="/main.html#start" id="resume" hidden>로드맵으로</a
         ><button class="topbar-login" id="logout">로그아웃</button>
       </div>
     </header>
+    <div class="shell" id="first-guide" hidden></div>
     <main class="shell panel">
       <section class="intro">
         <img src="assets/idea.png" alt="아이디어를 떠올린 쌓피" />
