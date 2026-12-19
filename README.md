@@ -1,1 +1,0 @@
-# ssafy17-precourse
