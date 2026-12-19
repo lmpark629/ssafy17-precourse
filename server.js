@@ -1,7 +1,6 @@
 const express = require("express"),
   { randomBytes } = require("node:crypto"),
   argon = require("argon2"),
-  { TOTP, Secret } = require("otpauth"),
   { hash, generate } = require("./issue");
 global.window = {};
 require("./learning-data");
@@ -54,7 +53,6 @@ async function create(dir = "memory://", demo = true, issued = null) {
       .createHash("sha256")
       .update(k || "")
       .digest("hex");
-  if (issued?.setup || hosted) check(process.env.ADMIN_SECRET?.length >= 32);
   if (hosted) app.set("trust proxy", 1);
   const rows = async (sql, args = [], tx = db) =>
     (await tx.query(sql, args)).rows;
@@ -64,7 +62,6 @@ create table if not exists events(n bigserial primary key,id text,kind text,item
 create index if not exists ev on events(id,n desc);
 create table if not exists login_sessions(token text primary key,id text not null,admin boolean not null,started bigint not null,touched bigint not null);
 create index if not exists login_user on login_sessions(id);
-create table if not exists otp_used(id text primary key,counter bigint not null);
 create table if not exists login_limits(k text primary key,tries int not null,until_ms bigint not null);
 create table if not exists audit(n bigserial primary key,actor text,action text,target text,ts timestamptz default clock_timestamp());`);
   const get = async (id, tx) => {
@@ -108,15 +105,13 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     );
   const admin = local?.id || process.env.ADMIN_ID || "operator";
   check(
-    (local ||
+    local ||
       (/^[a-zA-Z][a-zA-Z0-9-]{2,39}$/.test(admin) &&
-        process.env.ADMIN_PASSWORD?.length >= 15)) &&
-      process.env.ADMIN_SECRET?.length >= 32,
+        process.env.ADMIN_PASSWORD?.length >= 15),
   );
   const configuredHash = local ? null : await hash(process.env.ADMIN_PASSWORD);
   const adminHash = async (tx = db, lock = false) =>
     local ? (await readAdmin(tx, lock)).pw : configuredHash;
-  const otp = new TOTP({ secret: Secret.fromBase32(process.env.ADMIN_SECRET) });
   const audit = (action, target = "", tx = db) =>
     tx.query("insert into audit(actor,action,target) values($1,$2,$3)", [
       admin,
@@ -209,9 +204,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   };
   app.post("/login", loginLimit, async (q, r) => {
     const { pw } = q.body,
-      id = typeof q.body.id === "string" ? q.body.id.trim() : null,
-      code =
-        typeof q.body.code === "string" ? q.body.code.replace(/\s/g, "") : "";
+      id = typeof q.body.id === "string" ? q.body.id.trim() : null;
     check(
       typeof id === "string" &&
         typeof pw === "string" &&
@@ -237,16 +230,6 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       );
       if (!good || (!isAdmin && !u)) deny("credentials");
       if (isAdmin) {
-        const ts = Date.now(),
-          delta = otp.validate({ token: code, timestamp: ts, window: 1 });
-        if (delta === null) deny("otp");
-        const count = Math.floor(ts / 30000) + delta;
-        const used = await rows(
-          "insert into otp_used values($1,$2) on conflict(id) do update set counter=$2 where otp_used.counter<$2 returning id",
-          [id, count],
-          tx,
-        );
-        if (!used.length) deny("replay");
         await audit("로그인", "", tx);
       } else {
         if (!u.assigned || !u.active) deny("inactive");
@@ -295,7 +278,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     check(q.s.admin, 403);
     r.json({
       issued: Boolean(local),
-      mustChange: Boolean(local && (await readAdmin()).must_change),
+      mustChange: false,
     });
   });
   app.post("/admin-password", limit, async (q, r) => {
@@ -331,7 +314,6 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     r.clearCookie("sid").json({});
   });
   app.use("/manage", async (q, r, next) => {
-    check(!local || !(await readAdmin()).must_change, 403);
     if (local && q.path === "/issue") check(false, 409);
     check(q.s.admin, 403);
     next();
@@ -571,7 +553,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     if (err.status === 500 || !err.status) console.error(err.name, err.code);
     r.status(err.status || 500).json({ error: true, reason: err.reason });
   });
-  return { app, db, otp };
+  return { app, db };
 }
 module.exports = { create, period };
 if (require.main === module) {

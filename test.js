@@ -1,17 +1,15 @@
 const assert = require("node:assert/strict"),
-  { randomBytes } = require("node:crypto"),
-  { Secret } = require("otpauth");
+  { randomBytes } = require("node:crypto");
 const { create, period } = require("./server"),
   { hash } = require("./issue");
 async function run() {
   const pw = (process.env.ADMIN_PASSWORD = randomBytes(24).toString("hex"));
-  process.env.ADMIN_SECRET = new Secret({ size: 20 }).base32;
   process.env.ADMIN_ID = "operator";
   assert(!period(Date.parse("2026-12-22T14:59:59Z")));
   assert(period(Date.parse("2026-12-22T15:00:00Z")));
   assert(period(Date.parse("2027-01-17T14:59:59Z")));
   assert(!period(Date.parse("2027-01-17T15:00:00Z")));
-  const { app, db, otp } = await create();
+  const { app, db } = await create();
   const server = app.listen(0, "127.0.0.1");
   await new Promise((ok) => server.once("listening", ok));
   const origin = "http://127.0.0.1:" + server.address().port;
@@ -47,7 +45,7 @@ async function run() {
   );
   await user("/main.html", null, 401);
   await user("/login", { id, pw: initial }, 401);
-  await admin("/login", { id: "operator", pw, code: otp.generate() });
+  await admin("/login", { id: "operator", pw });
   const change = (action) =>
     admin("/manage/change", { action, ids: [id], pw, verified: true });
   await change("배정");

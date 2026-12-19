@@ -3,7 +3,7 @@
   if (me.status === 401) return location.replace("/");
   const admin = me.status === 403,
     u = admin ? null : await me.json();
-  const { mustChange, issued } = admin ? await api("/admin-state") : {};
+  const { issued } = admin ? await api("/admin-state") : {};
   if (issued) {
     $("#issue").hidden = true;
     $("#recover").closest("label").hidden = true;
@@ -32,25 +32,27 @@
           ? "notice"
           : "heart",
   );
-  $("#admin").hidden = !admin || mustChange;
-  $("#password").hidden = admin && !mustChange;
+  $("#admin").hidden = !admin;
+  $("#password").hidden = admin;
+  if (issued) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "button";
+    toggle.textContent = "관리자 비밀번호 변경";
+    toggle.onclick = () => {
+      $("#password").hidden = !$("#password").hidden;
+    };
+    $("#password").before(toggle);
+  }
   $("#password").onsubmit = async (e) => {
     e.preventDefault();
     await api(
       admin ? "/admin-password" : "/password",
       Object.fromEntries(new FormData(e.target)),
     );
-    alert(
-      admin
-        ? "변경되었습니다. 새 비밀번호와 다음 인증 앱 번호로 다시 로그인하세요."
-        : "변경되었습니다. 새 비밀번호로 로그인하세요.",
-    );
+    alert("변경되었습니다. 새 비밀번호로 로그인하세요.");
     location.replace(admin ? "/admin" : "/");
   };
-  if (mustChange) {
-    $("h1").textContent = "첫 로그인 · 관리자 비밀번호 변경";
-    return;
-  }
   if (!admin && u.state !== "변경") {
     $("h1").textContent =
       u.state === "최초" ? "첫 로그인 · 비밀번호 설정" : "비밀번호 재설정";

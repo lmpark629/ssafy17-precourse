@@ -1,6 +1,5 @@
 const fs = require("node:fs"),
   path = require("node:path");
-const { Secret } = require("otpauth");
 const { Workbook } = require("exceljs");
 const { hash } = require("./issue");
 async function read(folder, name, count) {
@@ -75,23 +74,11 @@ module.exports = { initialize };
 if (require.main === module) {
   process.umask(0o077);
   if (process.env.NODE_ENV === "production") throw Error("개발 전용");
-  const key = ".env.issued-totp";
-  if (!fs.existsSync(key)) {
-    if (fs.existsSync("issued-db"))
-      throw Error("기존 인증 앱 키를 복구하세요.");
-    fs.writeFileSync(key, new Secret({ size: 20 }).base32, {
-      flag: "wx",
-      mode: 0o600,
-    });
-  }
-  process.env.ADMIN_SECRET = fs.readFileSync(key, "utf8").trim();
   require("./server")
     .create("./issued-db", true, { folder: process.argv[2] })
     .then(({ app }) =>
       app.listen(3030, "127.0.0.1", () =>
-        console.log(
-          "개발용 · 기간 제한 해제 · http://127.0.0.1:3030/admin · .env.issued-totp 키로 인증 앱 등록",
-        ),
+        console.log("개발용 · 기간 제한 해제 · http://127.0.0.1:3030/admin"),
       ),
     )
     .catch((e) => {

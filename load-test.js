@@ -3,11 +3,8 @@ const { create } = require("./server"),
   { randomBytes } = require("node:crypto");
 async function run() {
   const pw = (process.env.ADMIN_PASSWORD = randomBytes(24).toString("hex"));
-  process.env.ADMIN_SECRET = new (require("otpauth").Secret)({
-    size: 20,
-  }).base32;
   process.env.ADMIN_ID = "operator";
-  const { app, db, otp } = await create();
+  const { app, db } = await create();
   const server = app.listen(0, "127.0.0.1");
   await new Promise((ok) => server.once("listening", ok));
   const origin = "http://127.0.0.1:" + server.address().port;
@@ -27,7 +24,7 @@ async function run() {
   }
   const login = async (body) =>
     (await post("/login", body)).headers.get("set-cookie").split(";")[0];
-  const admin = await login({ id: "operator", pw, code: otp.generate() });
+  const admin = await login({ id: "operator", pw });
   console.time("issue");
   const b = new (require("exceljs").Workbook)();
   await b.xlsx.load(

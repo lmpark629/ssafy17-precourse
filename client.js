@@ -53,8 +53,6 @@ async function api(url, body, download = false) {
       );
     if (res.status === 401) {
       const details = {
-        otp: "인증 앱의 현재 6자리 번호를 입력하세요.",
-        replay: "이미 사용한 인증번호입니다. 다음 번호로 다시 시도하세요.",
         inactive:
           "이 계정은 아직 사용할 수 없어요. 운영자에게 배정과 활성화 상태를 확인해 주세요.",
         period: "교육생 로그인 기간은 2026.12.23~2027.01.17(한국 시간)입니다.",
@@ -116,19 +114,9 @@ if ($(".login-form") && location.protocol === "file:") {
 } else if ($(".login-form")) {
   const admin = /^\/admin\/?$/.test(location.pathname);
   const form = $(".login-form"),
-    idField = $("#sample-id"),
-    otpField = $("#otp input"),
     loginButton = $(".login-submit");
   $(".login-home").href = admin ? "/" : "/admin";
   $(".login-home").textContent = admin ? "교육생 로그인" : "관리자 로그인";
-  const syncOtp = () => {
-    const visible = admin || idField.value.trim() === "ssafy17_admin";
-    $("#otp").hidden = !visible;
-    otpField.required = visible;
-    if (!visible) otpField.value = "";
-  };
-  idField.addEventListener("input", syncOtp);
-  syncOtp();
   let available = false;
   loginButton.disabled = true;
   fetch("/auth-info", { cache: "no-store" })
@@ -142,8 +130,7 @@ if ($(".login-form") && location.protocol === "file:") {
         $(".login-note").textContent =
           "데모 서버입니다. 기존 발급 계정을 사용하려면 발급 계정 서버를 실행하세요.";
       else if (admin)
-        $(".login-note").textContent =
-          "등록한 인증 앱에서 현재 6자리 번호를 확인하세요.";
+        $(".login-note").textContent = "관리자 아이디와 비밀번호를 입력하세요.";
       else if (!info.open)
         $(".login-note").textContent =
           "교육생 로그인은 2026년 12월 23일(한국 시간)부터 가능합니다.";
@@ -155,13 +142,10 @@ if ($(".login-form") && location.protocol === "file:") {
   if (admin) {
     pose($(".login-character"), "code");
     $("#login-title").textContent = "운영자 로그인";
-    $("#otp").hidden = false;
-    $("#otp input").required = true;
   }
   $(".login-form").onsubmit = async (e) => {
     e.preventDefault();
     if (!available || loginButton.disabled) return;
-    syncOtp();
     if (!form.reportValidity()) return;
     loginButton.disabled = true;
     try {
@@ -183,7 +167,6 @@ if ($(".login-form") && location.protocol === "file:") {
         err instanceof TypeError
           ? "연결이 끊겼어요. 네트워크를 확인한 후 다시 시도해 주세요."
           : err.message;
-      otpField.value = "";
       loginButton.disabled = false;
     }
   };
