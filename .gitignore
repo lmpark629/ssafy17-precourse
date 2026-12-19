@@ -6,3 +6,4 @@ private-db/
 
 issued-db/
 *.xlsx.*
+public/

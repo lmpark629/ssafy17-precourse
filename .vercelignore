@@ -1,0 +1,6 @@
+.env*
+*.xlsx*
+issued-db/
+private-db/
+node_modules/
+*.log

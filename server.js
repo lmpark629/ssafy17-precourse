@@ -1,5 +1,4 @@
 const express = require("express"),
-  { PGlite } = require("@electric-sql/pglite"),
   { randomBytes } = require("node:crypto"),
   argon = require("argon2"),
   { TOTP, Secret } = require("otpauth"),
@@ -44,17 +43,34 @@ const check = (ok, status = 400) => {
   if (!ok) throw Object.assign(new Error(), { status });
 };
 async function create(dir = "memory://", demo = true, issued = null) {
-  const db = new PGlite(dir),
-    app = express(),
-    sessions = new Map();
+  const hosted = Boolean(issued?.origin),
+    db =
+      typeof dir === "string"
+        ? new (require("@electric-sql/pglite").PGlite)(dir)
+        : dir,
+    app = express();
+  const digest = (k) =>
+    require("node:crypto")
+      .createHash("sha256")
+      .update(k || "")
+      .digest("hex");
+  if (issued?.setup || hosted) check(process.env.ADMIN_SECRET?.length >= 32);
+  if (hosted) app.set("trust proxy", 1);
   const rows = async (sql, args = [], tx = db) =>
     (await tx.query(sql, args)).rows;
-  await db.exec(`create table if not exists students(id text primary key,pw text not null,profile jsonb not null default '{"state":"최초","done":[],"marks":[],"active":false}');
+  if (!hosted)
+    await db.exec(`create table if not exists students(id text primary key,pw text not null,profile jsonb not null default '{"state":"최초","done":[],"marks":[],"active":false}');
 create table if not exists events(n bigserial primary key,id text,kind text,item text,typ text,track text,ts timestamptz default clock_timestamp());
 create index if not exists ev on events(id,n desc);
+create table if not exists login_sessions(token text primary key,id text not null,admin boolean not null,started bigint not null,touched bigint not null);
+create index if not exists login_user on login_sessions(id);
+create table if not exists otp_used(id text primary key,counter bigint not null);
+create table if not exists login_limits(k text primary key,tries int not null,until_ms bigint not null);
 create table if not exists audit(n bigserial primary key,actor text,action text,target text,ts timestamptz default clock_timestamp());`);
   const get = async (id, tx) => {
-    const r = (await rows("select * from students where id=$1", [id], tx))[0];
+    const r = (
+      await rows("select * from students where id=$1 for update", [id], tx)
+    )[0];
     return r && { id, pw: r.pw, ...r.profile };
   };
   const put = (u, tx) =>
@@ -63,15 +79,33 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       u.pw,
       JSON.stringify(safe(u)),
     ]);
-  const cleanup = setInterval(() => {
-    for (const [key, s] of sessions)
-      if (Date.now() - s.last > (s.admin ? 15 : 60) * 60000)
-        sessions.delete(key);
-  }, 60000);
-  cleanup.unref();
-  const local = issued
-    ? await require("./accounts").initialize(db, issued.folder)
-    : null;
+  const readAdmin = async (tx = db, lock = false) =>
+    (
+      await rows(
+        "select * from local_admin" + (lock ? " for update" : ""),
+        [],
+        tx,
+      )
+    )[0];
+  const local = hosted
+    ? await readAdmin()
+    : issued
+      ? await require("./accounts").initialize(db, issued.folder)
+      : null;
+  if (hosted) {
+    check(local);
+    await rows("select token from login_sessions limit 0");
+  }
+  const validSession = async (q, tx = db) =>
+    Boolean(
+      (
+        await rows(
+          "select 1 from login_sessions where token=$1",
+          [digest(q.token)],
+          tx,
+        )
+      ).length,
+    );
   const admin = local?.id || process.env.ADMIN_ID || "operator";
   check(
     (local ||
@@ -79,7 +113,9 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         process.env.ADMIN_PASSWORD?.length >= 15)) &&
       process.env.ADMIN_SECRET?.length >= 32,
   );
-  let adminHash = local?.pw || (await hash(process.env.ADMIN_PASSWORD));
+  const configuredHash = local ? null : await hash(process.env.ADMIN_PASSWORD);
+  const adminHash = async (tx = db, lock = false) =>
+    local ? (await readAdmin(tx, lock)).pw : configuredHash;
   const otp = new TOTP({ secret: Secret.fromBase32(process.env.ADMIN_SECRET) });
   const audit = (action, target = "", tx = db) =>
     tx.query("insert into audit(actor,action,target) values($1,$2,$3)", [
@@ -87,9 +123,8 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       action,
       target,
     ]);
-  const invalidate = (id) => {
-    for (const [k, s] of sessions) if (s.id === id) sessions.delete(k);
-  };
+  const invalidate = (id, tx = db) =>
+    tx.query("delete from login_sessions where id=$1", [id]);
   const allowed = (u) =>
     u?.active &&
     u.assigned &&
@@ -115,29 +150,33 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     }),
     express.json({ limit: "16kb" }),
   );
-  app.use((req, res, next) => {
+  app.use(async (req, res, next) => {
     res.set("Cache-Control", "no-store");
-    check(["localhost", "127.0.0.1"].includes(req.hostname), 403);
+    const origin = hosted ? issued.origin : "http://" + req.get("host");
+    check(
+      hosted
+        ? req.get("host") === new URL(origin).host
+        : ["localhost", "127.0.0.1"].includes(req.hostname),
+      403,
+    );
     if (req.method !== "GET")
       check(
-        req.get("origin") === "http://" + req.get("host") &&
+        req.get("origin") === origin &&
           req.is("application/json") &&
           req.get("X-Study") === "1",
         403,
       );
     const k = req.headers.cookie?.match(
-        /(?:^|; *)sid=([a-f0-9]{64})(?:;|$)/,
-      )?.[1],
-      s = sessions.get(k);
-    if (s) {
-      const now = Date.now();
-      if (
-        now - s.last > (s.admin ? 15 : 60) * 60000 ||
-        now - s.start > (s.admin ? 8 : 12) * 3600000
-      )
-        sessions.delete(k);
-      else {
-        s.last = now;
+      /(?:^|; *)sid=([a-f0-9]{64})(?:;|$)/,
+    )?.[1];
+    if (k) {
+      const s = (
+        await rows(
+          "update login_sessions set touched=$2 where token=$1 and $2-touched < case when admin then 900000 else 3600000 end and $2-started < case when admin then 28800000 else 43200000 end returning id,admin",
+          [digest(k), Date.now()],
+        )
+      )[0];
+      if (s) {
         req.s = s;
         req.token = k;
       }
@@ -154,9 +193,25 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     limit: 10,
     skipSuccessfulRequests: true,
   });
-  let lastOtp = -1;
-  app.post("/login", limit, async (q, r) => {
-    const { id, pw, code } = q.body;
+  app.get("/auth-info", (q, r) =>
+    r.json({
+      mode: local ? "issued" : demo ? "demo" : "configured",
+      open: demo || period(Date.now()),
+    }),
+  );
+  const loginLimit = require("express-rate-limit").rateLimit({
+    windowMs: 600000,
+    limit: 50,
+    skipSuccessfulRequests: true,
+  });
+  const deny = (reason) => {
+    throw Object.assign(new Error(), { status: 401, reason });
+  };
+  app.post("/login", loginLimit, async (q, r) => {
+    const { pw } = q.body,
+      id = typeof q.body.id === "string" ? q.body.id.trim() : null,
+      code =
+        typeof q.body.code === "string" ? q.body.code.replace(/\s/g, "") : "";
     check(
       typeof id === "string" &&
         typeof pw === "string" &&
@@ -164,36 +219,63 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         id.length <= 40,
     );
     const isAdmin = id === admin;
+    const k = randomBytes(32).toString("hex"),
+      now = Date.now();
+    const bucket = digest(q.ip + "|" + id);
+    const attempts = (
+      await rows(
+        "insert into login_limits values($1,1,$2) on conflict(k) do update set tries=case when login_limits.until_ms<$3 then 1 else login_limits.tries+1 end, until_ms=case when login_limits.until_ms<$3 then $2 else login_limits.until_ms end returning tries",
+        [bucket, now + 600000, now],
+      )
+    )[0];
+    check(attempts.tries <= 10, 429);
     await db.transaction(async (tx) => {
-      const u = await get(id, tx);
-      const good = await argon.verify(u?.pw || adminHash, pw);
-      const count = otp.counter();
+      const u = isAdmin ? null : await get(id, tx);
+      const good = await argon.verify(
+        u?.pw || (await adminHash(tx, isAdmin)),
+        pw,
+      );
+      if (!good || (!isAdmin && !u)) deny("credentials");
       if (isAdmin) {
-        check(
-          good &&
-            typeof code === "string" &&
-            otp.validate({ token: code }) === 0 &&
-            count > lastOtp,
-          401,
+        const ts = Date.now(),
+          delta = otp.validate({ token: code, timestamp: ts, window: 1 });
+        if (delta === null) deny("otp");
+        const count = Math.floor(ts / 30000) + delta;
+        const used = await rows(
+          "insert into otp_used values($1,$2) on conflict(id) do update set counter=$2 where otp_used.counter<$2 returning id",
+          [id, count],
+          tx,
         );
-        lastOtp = count;
+        if (!used.length) deny("replay");
         await audit("로그인", "", tx);
       } else {
-        check(good && allowed(u), 401);
+        if (!u.assigned || !u.active) deny("inactive");
+        if (!demo && !period(now)) deny("period");
+        if (!allowed(u)) deny("expired");
         u.last = stamp();
         u.first ||= u.last;
         await put(u, tx);
       }
+      await tx.query(
+        "delete from login_sessions where token=$1 or touched<$2",
+        [digest(q.token), now - 3600000],
+      );
+      await tx.query("delete from login_limits where k=$1 or until_ms<$2", [
+        bucket,
+        now,
+      ]);
+      await tx.query("insert into login_sessions values($1,$2,$3,$4,$4)", [
+        digest(k),
+        id,
+        isAdmin,
+        now,
+      ]);
     });
-    const k = randomBytes(32).toString("hex");
-    sessions.delete(q.token);
-    sessions.set(k, {
-      id,
-      admin: isAdmin,
-      start: Date.now(),
-      last: Date.now(),
-    });
-    r.cookie("sid", k, { sameSite: "strict", httpOnly: true }).json({
+    r.cookie("sid", k, {
+      sameSite: "strict",
+      httpOnly: true,
+      secure: hosted,
+    }).json({
       admin: isAdmin,
     });
   });
@@ -202,14 +284,19 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     next();
   });
   app.post("/logout", async (q, r) => {
-    sessions.delete(q.token);
+    await db.query("delete from login_sessions where token=$1", [
+      digest(q.token),
+    ]);
     if (q.s.admin) await audit("로그아웃");
     r.clearCookie("sid").json({});
   });
   app.get("/panel", (q, r) => r.sendFile(__dirname + "/panel.html"));
-  app.get("/admin-state", (q, r) => {
+  app.get("/admin-state", async (q, r) => {
     check(q.s.admin, 403);
-    r.json({ issued: Boolean(local), mustChange: Boolean(local?.must_change) });
+    r.json({
+      issued: Boolean(local),
+      mustChange: Boolean(local && (await readAdmin()).must_change),
+    });
   });
   app.post("/admin-password", limit, async (q, r) => {
     check(local && q.s.admin, 403);
@@ -226,23 +313,25 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
           next,
         ),
     );
-    const replacement = await db.transaction(async (tx) => {
-      check(sessions.has(q.token) && (await argon.verify(adminHash, pw)), 403);
+    await db.transaction(async (tx) => {
+      check(
+        (await validSession(q, tx)) &&
+          (await argon.verify(await adminHash(tx, true), pw)),
+        403,
+      );
       const updated = await hash(next);
       await tx.query(
         "update local_admin set pw=$1,must_change=false where id=$2",
         [updated, admin],
       );
       await audit("관리자 비밀번호 변경", "", tx);
-      return updated;
+      await invalidate(admin, tx);
     });
-    invalidate(admin);
-    adminHash = replacement;
-    local.must_change = false;
+
     r.clearCookie("sid").json({});
   });
-  app.use("/manage", (q, r, next) => {
-    check(!local?.must_change, 403);
+  app.use("/manage", async (q, r, next) => {
+    check(!local || !(await readAdmin()).must_change, 403);
     if (local && q.path === "/issue") check(false, 409);
     check(q.s.admin, 403);
     next();
@@ -259,7 +348,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       if (q.body.download === true)
         check(
           typeof q.body.pw === "string" &&
-            (await argon.verify(adminHash, q.body.pw)),
+            (await argon.verify(await adminHash(), q.body.pw)),
           403,
         );
       next();
@@ -277,7 +366,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     check(!busy && typeof q.body.pw === "string", 409);
     busy = true;
     try {
-      check(await argon.verify(adminHash, q.body.pw), 403);
+      check(await argon.verify(await adminHash(), q.body.pw), 403);
       const recovery = q.body.recover === true;
       const empty = async (tx) =>
         !(await rows("select id from students limit 1", [], tx)).length;
@@ -292,7 +381,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       check(recovery ? await unused(db) : await empty(db), 409);
       await audit("최초 발급 요청", "2000명");
       const batch = await generate();
-      check(sessions.has(q.token), 401);
+      check(await validSession(q), 401);
       await db.transaction(async (tx) => {
         if (recovery) {
           check(await unused(tx), 409);
@@ -330,7 +419,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         ids.length === 1 &&
           verified === true &&
           typeof pw === "string" &&
-          (await argon.verify(adminHash, pw)),
+          (await argon.verify(await adminHash(), pw)),
         403,
       );
     await db.transaction(async (tx) => {
@@ -364,9 +453,10 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         }
         await put(u, tx);
         await audit(action, id + " " + before + " → " + status(), tx);
+        await invalidate(id, tx);
       }
     });
-    ids.forEach(invalidate);
+
     r.json({});
   });
   require("./reports")({
@@ -383,7 +473,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   app.use(async (q, r, next) => {
     check(!q.s.admin, 403);
     q.user = await get(q.s.id);
-    check(allowed(q.user) && sessions.has(q.token), 401);
+    check(allowed(q.user) && (await validSession(q)), 401);
     next();
   });
   app.get("/me", (q, r) => r.json({ ...safe(q.user), demo }));
@@ -404,7 +494,9 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     await db.transaction(async (tx) => {
       const u = await get(q.s.id, tx);
       check(
-        allowed(u) && sessions.has(q.token) && (await argon.verify(u.pw, pw)),
+        allowed(u) &&
+          (await validSession(q, tx)) &&
+          (await argon.verify(u.pw, pw)),
         403,
       );
       u.pw = await hash(next);
@@ -413,8 +505,8 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       u.initial ||= u.changed;
       delete u.until;
       await put(u, tx);
+      await invalidate(q.s.id, tx);
     });
-    invalidate(q.s.id);
     r.clearCookie("sid").json({});
   });
   app.use((q, r, next) => {
@@ -430,7 +522,10 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     const { kind, key, type, track } = q.body;
     await db.transaction(async (tx) => {
       const u = await get(q.s.id, tx);
-      check(sessions.has(q.token) && allowed(u) && u.state === "변경", 403);
+      check(
+        (await validSession(q, tx)) && allowed(u) && u.state === "변경",
+        403,
+      );
       if (kind === "선택") {
         check(valid(type, track));
         Object.assign(u, { type, track, choice: { type, track } });
@@ -474,7 +569,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         () => {},
       );
     if (err.status === 500 || !err.status) console.error(err.name, err.code);
-    r.status(err.status || 500).json({ error: true });
+    r.status(err.status || 500).json({ error: true, reason: err.reason });
   });
   return { app, db, otp };
 }

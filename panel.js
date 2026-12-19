@@ -40,7 +40,11 @@
       admin ? "/admin-password" : "/password",
       Object.fromEntries(new FormData(e.target)),
     );
-    alert("변경되었습니다. 새 비밀번호로 로그인하세요.");
+    alert(
+      admin
+        ? "변경되었습니다. 새 비밀번호와 다음 인증 앱 번호로 다시 로그인하세요."
+        : "변경되었습니다. 새 비밀번호로 로그인하세요.",
+    );
     location.replace(admin ? "/admin" : "/");
   };
   if (mustChange) {

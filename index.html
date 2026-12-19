@@ -50,9 +50,12 @@
             autocomplete="current-password"
             required
           /><label hidden id="otp"
-            >관리자 인증 앱 번호<input name="code" inputmode="numeric"
+            >관리자 인증 앱 번호<input
+              name="code"
+              autocomplete="one-time-code"
+              inputmode="numeric"
           /></label>
-          <button type="submit" class="button login-submit">
+          <button type="submit" disabled class="button login-submit">
             로그인하고 시작하기 <span aria-hidden="true">→</span>
           </button>
         </form>

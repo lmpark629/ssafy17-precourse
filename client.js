@@ -43,6 +43,30 @@ async function api(url, body, download = false) {
         }
       : {},
   );
+  if (url === "/login") {
+    if (
+      !res.headers.get("content-type")?.includes("application/json") &&
+      res.status !== 429
+    )
+      throw Error(
+        "로그인 서버가 연결되지 않았습니다. 운영자에게 배포 설정 확인을 요청해 주세요.",
+      );
+    if (res.status === 401) {
+      const details = {
+        otp: "인증 앱의 현재 6자리 번호를 입력하세요.",
+        replay: "이미 사용한 인증번호입니다. 다음 번호로 다시 시도하세요.",
+        inactive:
+          "이 계정은 아직 사용할 수 없어요. 운영자에게 배정과 활성화 상태를 확인해 주세요.",
+        period: "교육생 로그인 기간은 2026.12.23~2027.01.17(한국 시간)입니다.",
+        expired:
+          "임시 비밀번호가 만료되었습니다. 운영자에게 초기화를 요청하세요.",
+      };
+      const { reason } = await res.json();
+      throw Error(
+        details[reason] || "아이디 또는 비밀번호가 일치하지 않습니다.",
+      );
+    }
+  }
   if (!res.ok) {
     if (res.status === 401 && url !== "/login") location.replace("/");
     throw Error(
@@ -90,7 +114,44 @@ if ($(".login-form") && location.protocol === "file:") {
   $(".login-note").textContent =
     "계정 로그인과 학습 기록 저장은 서버에서만 이용할 수 있어요.";
 } else if ($(".login-form")) {
-  const admin = location.pathname === "/admin";
+  const admin = /^\/admin\/?$/.test(location.pathname);
+  const form = $(".login-form"),
+    idField = $("#sample-id"),
+    otpField = $("#otp input"),
+    loginButton = $(".login-submit");
+  $(".login-home").href = admin ? "/" : "/admin";
+  $(".login-home").textContent = admin ? "교육생 로그인" : "관리자 로그인";
+  const syncOtp = () => {
+    const visible = admin || idField.value.trim() === "ssafy17_admin";
+    $("#otp").hidden = !visible;
+    otpField.required = visible;
+    if (!visible) otpField.value = "";
+  };
+  idField.addEventListener("input", syncOtp);
+  syncOtp();
+  let available = false;
+  loginButton.disabled = true;
+  fetch("/auth-info", { cache: "no-store" })
+    .then(async (r) => {
+      if (!r.ok) throw Error();
+      const info = await r.json();
+      if (!info.mode) throw Error();
+      available = true;
+      loginButton.disabled = false;
+      if (info.mode === "demo")
+        $(".login-note").textContent =
+          "데모 서버입니다. 기존 발급 계정을 사용하려면 발급 계정 서버를 실행하세요.";
+      else if (admin)
+        $(".login-note").textContent =
+          "등록한 인증 앱에서 현재 6자리 번호를 확인하세요.";
+      else if (!info.open)
+        $(".login-note").textContent =
+          "교육생 로그인은 2026년 12월 23일(한국 시간)부터 가능합니다.";
+    })
+    .catch(() => {
+      $(".login-note").textContent =
+        "로그인 서버가 연결되지 않았습니다. 운영자에게 배포 설정 확인을 요청해 주세요.";
+    });
   if (admin) {
     pose($(".login-character"), "code");
     $("#login-title").textContent = "운영자 로그인";
@@ -99,6 +160,10 @@ if ($(".login-form") && location.protocol === "file:") {
   }
   $(".login-form").onsubmit = async (e) => {
     e.preventDefault();
+    if (!available || loginButton.disabled) return;
+    syncOtp();
+    if (!form.reportValidity()) return;
+    loginButton.disabled = true;
     try {
       const res = await api(
         "/login",
@@ -118,6 +183,8 @@ if ($(".login-form") && location.protocol === "file:") {
         err instanceof TypeError
           ? "연결이 끊겼어요. 네트워크를 확인한 후 다시 시도해 주세요."
           : err.message;
+      otpField.value = "";
+      loginButton.disabled = false;
     }
   };
 }

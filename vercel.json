@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "outputDirectory": "public",
+  "buildCommand": "node build-public.js",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{index.html,main.html,panel.html,client.js,app.js,panel.js,styles.css,learning-data.js}"
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+}
