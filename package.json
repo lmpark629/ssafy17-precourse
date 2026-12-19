@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js",
+    "demo": "node demo.js",
+    "test:issue": "node issuance-test.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "argon2": "^0.45.3",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "otpauth": "^9.6.0",
+    "prettier": "^3.10.3"
+  }
+}

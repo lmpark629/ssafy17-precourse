@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SSAFY 17기 · 사전학습</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/client.js"></script>
+    <script defer src="/panel.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <strong>SSAFY 17기</strong
+        ><a href="/main.html#start" id="resume" hidden>로드맵으로</a
+        ><button class="topbar-login" id="logout">로그아웃</button>
+      </div>
+    </header>
+    <main class="shell panel">
+      <section class="intro">
+        <img src="assets/idea.png" alt="아이디어를 떠올린 쌓피" />
+        <h1></h1>
+        <p>2026.12.23 ~ 2027.01.17 · 한국 시간</p>
+      </section>
+      <form hidden id="password" method="post">
+        <h2>비밀번호 변경</h2>
+        <p>
+          15~128자 · 아이디와 쉬운 반복 문구는 사용할 수 없어요. 변경 후 다시
+          로그인해 주세요.
+        </p>
+        <label
+          >현재 비밀번호<input
+            name="pw"
+            type="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <label
+          >새 비밀번호<input
+            name="next"
+            type="password"
+            autocomplete="new-password"
+            minlength="15"
+            maxlength="128"
+            required
+        /></label>
+        <label
+          >새 비밀번호 확인<input
+            name="confirm"
+            type="password"
+            autocomplete="new-password"
+            required
+        /></label>
+        <button>변경하기</button>
+      </form>
+      <section hidden id="admin">
+        <details>
+          <summary>계정 발급 및 관리</summary>
+          <p>
+            최초 1회만 2,000개 계정을 생성합니다. 발급 파일은 암호화 보관하고
+            개인별로만 전달하세요. 초기화 전에는 반드시 별도로 본인을
+            확인하세요.
+          </p>
+          <label
+            >관리자 재인증
+            <input type="password" id="reauth" autocomplete="off" /></label
+          ><label
+            ><input type="checkbox" id="recover" />전원 미배정 시 분실 파일
+            재발급</label
+          ><button id="issue">최초 발급 엑셀</button>
+        </details>
+        <form id="filters">
+          <input
+            name="search"
+            placeholder="아이디 검색"
+            aria-label="아이디"
+          /><input type="number" name="min" placeholder="시작 번호" /><input
+            type="number"
+            name="max"
+            placeholder="끝 번호"
+          /><span id="options"></span><button>조회</button
+          ><button type="reset">조건 지우기</button>
+        </form>
+        <div id="actions">
+          <button id="all">현재 페이지 전체 선택</button><button>배정</button
+          ><button>활성</button><button>비활성</button><button>중지</button
+          ><button>초기화</button>
+        </div>
+        <select id="sheet" aria-label="보고서">
+          <option value="0">종합 보고서</option>
+          <option value="2">교육생별</option>
+          <option value="3">상세 활동</option>
+          <option value="4">콘텐츠별</option>
+          <option value="5">미참여</option></select
+        ><button id="export">조회 조건 엑셀</button
+        ><button id="selected">선택 엑셀</button
+        ><button id="full">전체 엑셀</button><button id="logs">감사 로그</button
+        ><button id="back">전체 목록</button>
+      </section>
+      <div hidden id="study">
+        <form id="dates">
+          <label>시작일 <input type="date" name="from" /></label
+          ><label>종료일 <input type="date" name="to" /></label
+          ><select name="content" aria-label="자료">
+            <option value="">모든 자료</option></select
+          ><button>활동 조회</button>
+        </form>
+        <p>
+          클릭과 활동은 조회 기간 기준이며 계정과 직접 완료는 현재 상태입니다.
+          클릭은 외부 강의 수료를 의미하지 않습니다.
+        </p>
+        <div id="metrics"></div>
+        <div id="result"></div>
+        <nav>
+          <button id="prev">이전</button> <span id="page"></span>
+          <button id="next">다음</button>
+        </nav>
+        <div id="extra"></div>
+      </div>
+    </main>
+  </body>
+</html>

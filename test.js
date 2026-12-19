@@ -1,0 +1,90 @@
+const assert = require("node:assert/strict"),
+  { randomBytes } = require("node:crypto"),
+  { Secret } = require("otpauth");
+const { create, period } = require("./server"),
+  { hash } = require("./issue");
+async function run() {
+  const pw = (process.env.ADMIN_PASSWORD = randomBytes(24).toString("hex"));
+  process.env.ADMIN_SECRET = new Secret({ size: 20 }).base32;
+  process.env.ADMIN_ID = "operator";
+  assert(!period(Date.parse("2026-12-22T14:59:59Z")));
+  assert(period(Date.parse("2026-12-22T15:00:00Z")));
+  assert(period(Date.parse("2027-01-17T14:59:59Z")));
+  assert(!period(Date.parse("2027-01-17T15:00:00Z")));
+  const { app, db, otp } = await create();
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((ok) => server.once("listening", ok));
+  const origin = "http://127.0.0.1:" + server.address().port;
+  function client() {
+    let cookie = "";
+    return async (path, body, status = 200) => {
+      const res = await fetch(origin + path, {
+        method: body ? "POST" : "GET",
+        headers: {
+          origin,
+          "X-Study": "1",
+          "Content-Type": "application/json",
+          cookie,
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      assert.equal(res.status, status, path);
+      if (res.headers.has("set-cookie"))
+        cookie = res.headers.get("set-cookie").split(";")[0];
+      return res.headers.get("content-type")?.includes("json")
+        ? res.json()
+        : res.arrayBuffer();
+    };
+  }
+  const admin = client(),
+    user = client(),
+    id = "ssafy17_0001",
+    initial = randomBytes(6).toString("hex"),
+    next = "Study-Root!" + randomBytes(24).toString("base64url");
+  await db.query(
+    "insert into students(id,pw) select 'ssafy17_'||lpad(i::text,4,'0'),$1 from generate_series(1,2000) i",
+    [await hash(initial)],
+  );
+  await user("/main.html", null, 401);
+  await user("/login", { id, pw: initial }, 401);
+  await admin("/login", { id: "operator", pw, code: otp.generate() });
+  const change = (action) =>
+    admin("/manage/change", { action, ids: [id], pw, verified: true });
+  await change("배정");
+  await change("활성");
+  await user("/login", { id, pw: initial });
+  await user("/main.html", null, 403);
+  await user("/password", { pw: initial, next, confirm: next });
+  await user("/login", { id, pw: next });
+  await user("/manage/report", {}, 403);
+  await user("/main.html");
+  const choice = { type: "major", track: "application" };
+  for (const kind of ["선택", "클릭", "클릭", "완료"])
+    await user("/learn", { ...choice, kind, key: "c0" });
+  await user("/learn", { ...choice, kind: "단계완료", key: "thinking/major/" });
+  const report = await admin("/manage/report", {});
+  assert.equal(report.total, 2000);
+  assert.equal(report.users.length, 50);
+  assert.equal(report.summary.클릭참여율, "100.0%");
+  assert.equal(report.summary.활성클릭수, 2);
+  const book = new (require("exceljs").Workbook)();
+  await book.xlsx.load(await admin("/manage/report", { download: true, pw }));
+  assert.equal(book.worksheets.length, 6);
+  assert.equal(book.worksheets[1].rowCount, 2001);
+  await change("초기화");
+  await user("/me", null, 401);
+  await user("/login", { id, pw: id });
+  await user("/history", {}, 403);
+  await user("/password", { pw: id, next, confirm: next });
+  await user("/login", { id, pw: next });
+  assert.equal((await user("/history", {})).events.length, 5);
+  await change("비활성");
+  await user("/me", null, 401);
+  console.log("PASS");
+  server.close();
+  await db.close();
+}
+run().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
