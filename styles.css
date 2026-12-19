@@ -1817,9 +1817,6 @@ progress::-moz-progress-bar {
   height: auto;
   margin: 24px auto;
 }
-#first-guide:not([hidden]) {
-  flex: 1;
-}
 @media (max-width: 760px) {
   .topbar-inner,
   .topbar-links {

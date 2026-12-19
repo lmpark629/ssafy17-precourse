@@ -44,49 +44,25 @@
   }
   $("#password").onsubmit = async (e) => {
     e.preventDefault();
-    await api(
+    const result = await api(
       admin ? "/admin-password" : "/password",
       Object.fromEntries(new FormData(e.target)),
     );
+    if (result.firstLogin) return location.replace("/main.html#intro");
     alert("변경되었습니다. 새 비밀번호로 로그인하세요.");
     location.replace(admin ? "/admin" : "/");
   };
-  if (!admin) {
-    $("#info-link").hidden = false;
-    $("#exam-link").hidden = false;
-  }
   if (!admin && u.state !== "변경") {
     $("h1").textContent =
       u.state === "최초" ? "첫 로그인 · 비밀번호 설정" : "비밀번호 재설정";
-    const box = $("#first-guide"),
-      panel = $("main.panel");
-    function display(page) {
-      guideTab17(page);
-      box.hidden = page === "password";
-      panel.hidden = !box.hidden;
-      box.innerHTML =
-        page === "exam"
-          ? examPage17()
-          : page === "home"
-            ? orientation17(null)
-            : "";
-      if (page === "home") {
-        const start = box.querySelector(".begin17");
-        start.textContent = "비밀번호 설정하고 시작하기 →";
-        start.onclick = () => display("password");
-      }
-      window.scrollTo(0, 0);
-      if (!box.hidden) box.querySelector("h1").focus({ preventScroll: true });
-    }
-    for (const link of document.querySelectorAll("[data-guide]")) {
-      link.href = "#" + link.dataset.guide;
-      link.onclick = (e) => {
-        e.preventDefault();
-        display(link.dataset.guide);
-      };
-    }
-    display(u.state === "최초" ? "home" : "password");
+    if (u.state === "최초")
+      $("#password p").textContent =
+        "15~128자 · 아이디와 쉬운 반복 문구는 사용할 수 없어요. 변경하면 사전학습 안내가 열립니다.";
     return;
+  }
+  if (!admin) {
+    $("#info-link").hidden = false;
+    $("#exam-link").hidden = false;
   }
   $("#resume").hidden = admin;
 

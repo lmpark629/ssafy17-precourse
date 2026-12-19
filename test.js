@@ -54,7 +54,18 @@ async function run() {
   await change("활성");
   await user("/login", { id, pw: initial });
   await user("/main.html", null, 403);
-  await user("/password", { pw: initial, next, confirm: next });
+  const oldSession = client();
+  await oldSession("/login", { id, pw: initial });
+  await user("/guide.js", null, 403);
+  assert.equal(
+    (await user("/password", { pw: initial, next, confirm: next })).firstLogin,
+    true,
+  );
+  await oldSession("/me", null, 401);
+  await user("/main.html");
+  await user("/guide.js");
+  await user("/guide-start", {});
+  assert.equal((await user("/me")).guideStarted, true);
   await user("/login", { id, pw: next });
   await user("/manage/report", {}, 403);
   await user("/main.html");
@@ -105,6 +116,7 @@ async function run() {
   await user("/login", { id, pw: id });
   await user("/history", {}, 403);
   await user("/password", { pw: id, next, confirm: next });
+  await user("/me", null, 401);
   await user("/login", { id, pw: next });
   assert.equal((await user("/history", {})).events.length, 8);
   await change("비활성");

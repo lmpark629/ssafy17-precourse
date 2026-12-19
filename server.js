@@ -314,7 +314,6 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     r.clearCookie("sid").json({});
   });
   app.get("/session-role", (q, r) => r.json({ admin: q.s.admin }));
-  app.get("/guide.js", (q, r) => r.sendFile(__dirname + "/guide.js"));
   app.get("/panel", (q, r) => r.sendFile(__dirname + "/panel.html"));
   app.get("/admin-state", async (q, r) => {
     check(q.s.admin, 403);
@@ -514,7 +513,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
           next,
         ),
     );
-    await db.transaction(async (tx) => {
+    const fresh = await db.transaction(async (tx) => {
       const u = await get(q.s.id, tx);
       check(
         allowed(u) &&
@@ -523,14 +522,30 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         403,
       );
       u.pw = await hash(next);
-      if (u.state === "최초") u.guideStarted = true;
+      const first = u.state === "최초";
       u.state = "변경";
       u.changed = stamp();
       u.initial ||= u.changed;
       delete u.until;
       await put(u, tx);
       await invalidate(q.s.id, tx);
+      if (!first) return null;
+      const token = randomBytes(32).toString("hex");
+      await tx.query("insert into login_sessions values($1,$2,false,$3,$3)", [
+        digest(token),
+        q.s.id,
+        Date.now(),
+      ]);
+      return token;
     });
+    if (fresh)
+      return r
+        .cookie("sid", fresh, {
+          sameSite: "strict",
+          httpOnly: true,
+          secure: hosted,
+        })
+        .json({ firstLogin: true });
     r.clearCookie("sid").json({});
   });
   app.use((q, r, next) => {
@@ -559,7 +574,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   app.get("/learning-data.js", (q, r) =>
     r.type("js").send("window.SSAFY_LEARNING=" + JSON.stringify(data)),
   );
-  for (const name of ["main.html", "app.js"])
+  for (const name of ["main.html", "guide.js", "app.js"])
     app.get("/" + name, (q, r) => r.sendFile(__dirname + "/" + name));
   app.post("/learn", async (q, r) => {
     const { kind, key, type, track } = q.body;
