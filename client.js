@@ -55,7 +55,7 @@ async function api(url, body, download = false) {
       const details = {
         inactive:
           "이 계정은 아직 사용할 수 없어요. 운영자에게 배정과 활성화 상태를 확인해 주세요.",
-        period: "교육생 로그인 기간은 2026.12.23~2027.01.17(한국 시간)입니다.",
+        period: "교육생 로그인 기간은 2026.12.19~2027.01.17(한국 시간)입니다.",
         expired:
           "임시 비밀번호가 만료되었습니다. 운영자에게 초기화를 요청하세요.",
       };
@@ -133,7 +133,7 @@ if ($(".login-form") && location.protocol === "file:") {
         $(".login-note").textContent = "관리자 아이디와 비밀번호를 입력하세요.";
       else if (!info.open)
         $(".login-note").textContent =
-          "교육생 로그인은 2026년 12월 23일(한국 시간)부터 가능합니다.";
+          "교육생 로그인은 2026년 12월 19일(한국 시간)부터 가능합니다.";
     })
     .catch(() => {
       $(".login-note").textContent =

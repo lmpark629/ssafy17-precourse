@@ -31,7 +31,7 @@ const eligible = (u, c) =>
 const step = (s, u) =>
   [s.id, s.byType ? u.type : "", s.byTrack ? u.track : ""].join("/");
 const period = (t) =>
-  t >= Date.parse("2026-12-23T00:00:00+09:00") &&
+  t >= Date.parse("2026-12-19T00:00:00+09:00") &&
   t < Date.parse("2027-01-18T00:00:00+09:00");
 const stamp = () => new Date().toISOString();
 const safe = (u) => {

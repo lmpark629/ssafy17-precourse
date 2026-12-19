@@ -61,7 +61,8 @@ module.exports = ({
       end = f.to ? f.to + "T23:59:59.999999+09:00" : "infinity";
     const args = [id, start, end, f.content || ""];
     const where =
-      "where ($1='' or id=$1) and ts between $2::timestamptz and $3::timestamptz and ($4='' or item=$4)";
+      "where ($1='' or id=$1) and ts between $2::timestamptz and $3::timestamptz and ($4='' or item=$4)" +
+      (self ? "" : " and id <> 'ssafy17_student'");
     const stats = await rows(
       "select id,item,count(*) filter(where kind='클릭')::int clicks,min(ts) filter(where kind='클릭') first,max(ts) filter(where kind='클릭') last,max(ts) recent,max(ts) filter(where kind='완료') marked from events " +
         where +
@@ -75,8 +76,8 @@ module.exports = ({
     }
     const all = (
       await rows(
-        "select id,profile from students where $1='' or id=$1 order by id",
-        [id],
+        "select id,profile from students where ($1='' or id=$1) and ($2::boolean or id <> 'ssafy17_student') order by id",
+        [id, self],
       )
     ).map((a) => ({ ...a.profile, id: a.id }));
     const content = catalog.find((c) => c.key === f.content);

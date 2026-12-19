@@ -5,8 +5,8 @@ const { create, period } = require("./server"),
 async function run() {
   const pw = (process.env.ADMIN_PASSWORD = randomBytes(24).toString("hex"));
   process.env.ADMIN_ID = "operator";
-  assert(!period(Date.parse("2026-12-22T14:59:59Z")));
-  assert(period(Date.parse("2026-12-22T15:00:00Z")));
+  assert(!period(Date.parse("2026-12-18T14:59:59Z")));
+  assert(period(Date.parse("2026-12-18T15:00:00Z")));
   assert(period(Date.parse("2027-01-17T14:59:59Z")));
   assert(!period(Date.parse("2027-01-17T15:00:00Z")));
   const { app, db } = await create();
