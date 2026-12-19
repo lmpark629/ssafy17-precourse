@@ -74,6 +74,10 @@ async function api(url, body, download = false) {
     }
   }
   if (!res.ok) {
+    if (url === "/password" || url === "/admin-password") {
+      const {reason} = await res.json().catch(() => ({}));
+      throw Object.assign(new Error(), {reason, status: res.status});
+    }
     if (res.status === 401 && url !== "/login") location.replace("/");
     throw Error(
       {
@@ -107,6 +111,23 @@ document.addEventListener(
   },
   true,
 );
+function studentNav(active) {
+  const links = $(".topbar-links");
+  const main = !!$("#main");
+  const tabs = [["home","사전학습 소개","intro"],["exam","분반테스트 안내","exam"],["roadmap","학습 로드맵","roadmap"]];
+  const brand = $(".topbar .brand");
+  brand.hidden = false;
+  if (!main) brand.onclick = () => location.assign("/main.html#intro");
+  const html = tabs.map(([name,label,hash]) => main
+    ? `<button type="button" class="topbar-login" data-guide="${name}" data-action="${name}">${label}</button>`
+    : `<a class="topbar-login" data-guide="${name}" href="/main.html#${hash}">${label}</a>`).join("");
+  links.insertAdjacentHTML("afterbegin", html + '<a class="topbar-login" data-guide="panel" href="/panel">MY PAGE</a>');
+  if (active) links.querySelector('[data-guide="'+active+'"]').setAttribute("aria-current","page");
+}
+if ($(".topbar-links")) {
+  $(".topbar-links").insertAdjacentHTML("beforebegin", `<button hidden class="brand" type="button" data-action="home" aria-label="SSAFY 17기 첫 화면"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SSAFY <span>17기</span></span></button>`);
+  if ($("#main")) studentNav();
+}
 if ($("#logout"))
   $("#logout").onclick = async () => {
     await api("/logout", {});
@@ -121,22 +142,13 @@ if ($(".login-form") && location.protocol === "file:") {
     "계정 로그인과 학습 기록 저장은 서버에서만 이용할 수 있어요.";
 } else if ($(".login-form")) {
   const passwordInput = $("#sample-password");
-  const count = $("#pw-length");
-  const showLength = () => {
-    if (count)
-      count.textContent = passwordInput.value
-        ? passwordInput.value.length + "자"
-        : "";
-  };
-  passwordInput.addEventListener("input", showLength);
-  showLength();
   const reveal = $("#show-password");
   if (reveal)
     reveal.onclick = () => {
-      showLength();
       const visible = passwordInput.type === "text";
       passwordInput.type = visible ? "password" : "text";
-      reveal.textContent = visible ? "비밀번호 보기" : "비밀번호 숨기기";
+      reveal.setAttribute("aria-label", visible ? "비밀번호 보기" : "비밀번호 숨기기");
+      reveal.setAttribute("aria-pressed", String(!visible));
     };
   const admin = /^\/admin\/?$/.test(location.pathname);
   const form = $(".login-form"),
@@ -166,6 +178,8 @@ if ($(".login-form") && location.protocol === "file:") {
         "로그인 서버가 연결되지 않았습니다. 운영자에게 배포 설정 확인을 요청해 주세요.";
     });
   if (admin) {
+    $(".login-help").hidden = true;
+    $(".login-intro").hidden = true;
     pose($(".login-character"), "code");
     $("#login-title").textContent = "운영자 로그인";
   }
@@ -173,7 +187,6 @@ if ($(".login-form") && location.protocol === "file:") {
     e.preventDefault();
     if (!available || loginButton.disabled) return;
     if (!form.reportValidity()) return;
-    showLength();
     loginButton.disabled = true;
     try {
       const res = await api(

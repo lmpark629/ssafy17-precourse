@@ -33,7 +33,7 @@
         />
         <h1 id="login-title">사전학습 로그인</h1>
         <p class="login-intro">
-          학습 기간 · 2026.12.23 ~ 2027.01.17 · 한국 시간
+          사전학습 안내 문자로 전달받은 계정 정보를 입력해 주세요.
         </p>
         <form class="login-form" method="post">
           <label for="sample-id">아이디</label>
@@ -46,9 +46,8 @@
             autocomplete="username"
             required
           />
-          <label for="sample-password"
-            >비밀번호 <span id="pw-length"></span
-          ></label>
+          <label for="sample-password">비밀번호</label>
+          <div class="password-field">
           <input
             id="sample-password"
             type="password"
@@ -56,14 +55,17 @@
             autocomplete="current-password"
             required
           />
-          <button type="button" id="show-password">비밀번호 보기</button>
+          <button type="button" id="show-password" aria-label="비밀번호 보기" aria-pressed="false">
+            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/>
+            </svg>
+          </button></div>
           <button type="submit" disabled class="button login-submit">
             로그인하고 시작하기 <span aria-hidden="true">→</span>
           </button>
         </form>
-        <p class="login-note" role="status">
-          비밀번호를 잊으셨다면 운영 담당자에게 초기화를 요청하세요.
-        </p>
+        <p class="login-help">최초 로그인에 어려움이 있는 경우, 사전학습 안내 문자에 기재된 담당자에게 문의해 주시기 바랍니다.</p>
+        <p class="login-note" role="status"></p>
       </section>
     </main>
     <footer class="login-footer">

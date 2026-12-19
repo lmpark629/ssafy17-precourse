@@ -39,7 +39,7 @@ async function run() {
     user = client(),
     id = "ssafy17_0001",
     initial = randomBytes(6).toString("hex"),
-    next = "Study-Root!" + randomBytes(24).toString("base64url");
+    next = randomBytes(4).toString("hex");
   await db.query(
     "insert into students(id,pw) select 'ssafy17_'||lpad(i::text,4,'0'),$1 from generate_series(1,2000) i",
     [await hash(initial)],
@@ -57,6 +57,19 @@ async function run() {
   const oldSession = client();
   await oldSession("/login", { id, pw: initial });
   await user("/guide.js", null, 403);
+  for (const [pw, value, confirm, reason] of [
+    ["", next, next, "missingCurrent"],
+    [initial, "", next, "missingNew"],
+    [initial, next, "", "missingConfirm"],
+    ["wrong", next, next, "incorrect"],
+    [initial, next, "other", "mismatch"],
+    [initial, id, id, "identity"],
+    [initial, initial, initial, "same"],
+    [initial, "x".repeat(129), "x".repeat(129), "policy"],
+  ]) {
+    const error = await user("/password", { pw, next: value, confirm }, 400);
+    assert.equal(error.reason, reason);
+  }
   assert.equal(
     (await user("/password", { pw: initial, next, confirm: next })).firstLogin,
     true,

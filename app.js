@@ -45,13 +45,13 @@
   const stored = preview
     ? { choice: null, done: [], marks: [] }
     : await api("/me");
-  stored.done = new Set(stored.done);
+
   const marks = new Set(stored.marks);
   const send = (kind, key) =>
     preview ? Promise.resolve() : api("/learn", { kind, key, ...choice });
   let choice = stored.choice;
   let draft = { ...choice };
-  let done = stored.done;
+
   let screen =
     choice && ["roadmap", "complete"].includes(stored.screen)
       ? stored.screen
@@ -83,19 +83,21 @@
     );
   }
 
-  function stepKey(stage) {
+  function stageItems(stage) {
     return [
-      stage.id,
-      stage.byType ? choice.type : "",
-      stage.byTrack ? choice.track : "",
-    ].join("/");
+      ...stage.common,
+      ...(stage.byType?.[choice.type] || []),
+      ...(stage.byTrack?.[choice.track] || []),
+    ];
   }
-
+  function requiredKeys(stage) {
+    return stageItems(stage)
+      .filter(item => item.kind === "required")
+      .flatMap(item => item.links.length ? item.links.map(link => link.key) : item.unitKey ? [item.unitKey] : []);
+  }
   function allComplete() {
-    const current = choice ? stages() : [];
-    return (
-      current.length > 0 && current.every((stage) => done.has(stepKey(stage)))
-    );
+    const keys = choice ? stages().flatMap(requiredKeys) : [];
+    return keys.length > 0 && keys.every(key => marks.has(key));
   }
 
   function stepper() {
@@ -259,11 +261,7 @@
     </section>`;
   }
   function stageMaterials(stage) {
-    const items = [
-      ...stage.common,
-      ...(stage.byType?.[choice.type] || []),
-      ...(stage.byTrack?.[choice.track] || []),
-    ];
+    const items = stageItems(stage);
     return Object.entries(kindNames)
       .map(([kind, label]) => {
         const matches = items.filter((item) => item.kind === kind);
@@ -286,50 +284,22 @@
   }
   function updateProgress() {
     const active = stages();
-    const completed = active.filter((stage) => done.has(stepKey(stage))).length;
-    const percent = active.length
-      ? Math.round((100 * completed) / active.length)
-      : 0;
-    document.querySelector("#progress-text").textContent =
-      `전체 ${active.length}개 중 ${completed}개 학습 완료 · ${percent}%`;
-    const bar = document.querySelector("#progress-bar");
-    const next = active.find((stage) => !done.has(stepKey(stage)));
-    const [face, title, detail] = !next
-      ? [
-          "best",
-          "모든 단계를 마쳤어요!",
-          "다시 보고 싶은 자료는 아래에서 언제든 열어 보세요.",
-        ]
-      : completed === 0
-        ? marks.size
-          ? [
-              "stars",
-              "자료에 완료 표시를 남겼어요!",
-              "단계 학습을 마치면 단계 완료도 체크해 주세요.",
-            ]
-          : ["journey", ...data.copy.guide]
-        : completed === active.length - 1
-          ? [
-              "best",
-              "이제 한 단계 남았어요!",
-              next.title + "까지 차근차근 마쳐 볼까요?",
-            ]
-          : percent >= 50
-            ? [
-                "jump",
-                "벌써 절반 이상 마쳤어요!",
-                "다음은 ‘" + next.title + "’ 단계예요.",
-              ]
-            : [
-                "cheer",
-                "첫 단계를 마쳤어요!",
-                "이어서 ‘" + next.title + "’ 단계를 살펴보세요.",
-              ];
+    const keys = active.flatMap(requiredKeys);
+    const completed = keys.filter(key => marks.has(key)).length;
+    const percent = keys.length ? Math.round(100 * completed / keys.length) : 0;
+    $("#progress-text").textContent = `필수학습 ${completed} / ${keys.length}개 완료 · ${percent}%`;
+    const bar = $("#progress-bar");
+    bar.max = Math.max(1, keys.length);
+    bar.value = completed;
+    const finished = allComplete();
+    $(".celebration-guide").hidden = !finished;
+    const [face, title, detail] = finished
+      ? ["best", "필수학습을 모두 마쳤어요!", "다시 보고 싶은 자료는 아래에서 언제든 열어 보세요."]
+      : completed === 0 ? ["journey", ...data.copy.guide]
+      : [percent >= 50 ? "jump" : "cheer", percent >= 50 ? "절반 이상 마쳤어요!" : "차근차근 잘하고 있어요!", `남은 필수학습 자료는 ${keys.length - completed}개예요.`];
     pose($(".study-guide img"), face);
     $(".study-guide strong").textContent = title;
     $(".study-guide span").textContent = detail;
-    bar.value = completed;
-    bar.max = Math.max(1, active.length);
   }
 
   function roadmap() {
@@ -341,57 +311,44 @@
         <div class="selection-summary"><span>${html(sourceType(choice.type).label)}</span><span>${html(sourceTrack(choice.track).label)}</span><button type="button" class="text-button" data-action="edit">선택 수정</button></div>
       </div>
       <div class="progress-box">
-        <strong>단계별 진행률</strong>
-        <progress id="progress-bar" aria-label="단계별 진행률" max="1" value="0"></progress>
+        <strong>필수학습 진행률</strong>
+        <progress id="progress-bar" aria-label="필수학습 진행률" max="1" value="0"></progress>
         <p id="progress-text" role="status"></p>
       </div>
     </section>
     <aside class="guide study-guide">
       ${character("journey", "가방을 메고 길을 나서는 쌓피")}
       <p aria-live="polite"><strong></strong><br><span></span></p>
-      <button type="button" class="button secondary small" data-action="rest">잠깐 쉬기</button>
-      <dialog class="rest" aria-labelledby="rest-title">
-      <form method="dialog"><img src="assets/tired.png" alt="잠시 쉬는 쌓피">
-      <h2 id="rest-title">잠깐 눈을 쉬게 해 주세요</h2>
-      <p>창밖을 바라보고 굳은 어깨를 가볍게 풀어 보세요.</p>
-      <div><button type="button" data-break="coffee">물 한 잔</button><button type="button" data-break="meal">식사 시간</button></div>
-      <button class="button primary">이어서 학습하기</button></form></dialog>
     </aside>
     <ol class="timeline" aria-label="권장 학습 순서">${active
       .map((stage, index) => {
-        const key = stepKey(stage);
-        const checked = done.has(key);
         const number = String(index + 1).padStart(2, "0");
         const topic = stage.byTrack
           ? sourceTrack(choice.track).label
           : stage.byType
             ? `${sourceType(choice.type).label} 대상`
             : "공통 학습";
-        return `<li class="timeline-item${checked ? " done" : ""}">
-        <span class="timeline-node" aria-hidden="true">${checked ? "✓" : number}</span>
+        return `<li class="timeline-item">
+        <span class="timeline-node" aria-hidden="true">${number}</span>
         <article class="stage-card">
           <div class="stage-summary">
             <div>
-              <div class="stage-meta"><span>STEP ${number}</span><span>${html(topic)}</span>${stage.hours ? `<span>${html(stage.hours)}시간</span>` : ""}</div>
+              <div class="stage-meta"><span>STEP ${number}</span><span>${html(topic)}</span></div>
               <h2>${html(stage.title)}</h2>
               <p>${html(stage.description)}</p>
             </div>
-            ${character(checked ? "finish" : stagePose(stage), poseAlt[checked ? "finish" : stagePose(stage)])}
+            ${character(stagePose(stage), poseAlt[stagePose(stage)])}
           </div>
           <details data-step="${html(stage.id)}"${openSteps.has(stage.id) ? " open" : ""}>
             <summary>학습 내용과 자료 보기 <span aria-hidden="true"></span></summary>
             <div class="stage-materials">${stageMaterials(stage)}</div>
           </details>
-          <div class="stage-actions">
-            <span class="status">${checked ? "✓ 학습 완료" : "학습 전"}</span>
-            <button type="button" class="button small completion" data-action="toggle" data-id="${html(stage.id)}" aria-label="${html(stage.title)} 단계 완료 체크" aria-pressed="${checked}">${checked ? "완료 취소" : "단계 완료 체크"}</button>
-          </div>
         </article>
       </li>`;
       })
       .join("")}</ol>
-    ${allComplete() ? `<aside class="guide celebration-guide">${character("victory", poseAlt.victory)}<p><strong>모든 단계의 완료를 체크했어요!</strong></p><button class="button primary small" type="button" data-action="show-complete">완료 화면 보기</button></aside>` : ""}
-    <p class="storage-note">${preview ? "미리보기 기록은 이 창에서만 유지돼요." : "선택과 완료 기록은 내 계정에 저장돼요."} 콘텐츠 완료와 단계 완료는 각각 체크해 주세요.</p>`;
+    <aside hidden class="guide celebration-guide">${character("victory", poseAlt.victory)}<p><strong>필수학습을 모두 완료했어요!</strong></p><button class="button primary small" type="button" data-action="show-complete">완료 화면 보기</button></aside>
+    <p class="storage-note">${preview ? "미리보기 기록은 이 창에서만 유지돼요." : "선택과 완료 기록은 내 계정에 저장돼요."}</p>`;
   }
 
   function complete() {
@@ -405,7 +362,7 @@
   }
 
   function render() {
-    guideTab17(screen);
+    guideTab17(["home","exam"].includes(screen) ? screen : "roadmap");
     main.innerHTML =
       screen === "exam"
         ? examPage17()
@@ -475,7 +432,7 @@
     const control = event.target.closest("button[data-action]");
     if (!control) return;
     if (
-      control.classList.contains("begin17") &&
+      (control.classList.contains("begin17") || control.dataset.action === "roadmap") &&
       !preview &&
       !stored.guideStarted
     ) {
@@ -488,8 +445,9 @@
       }
     }
     switch (control.dataset.action) {
-      case "rest":
-        $(".rest").showModal();
+      case "roadmap":
+        draft = { ...choice };
+        go(choice ? "roadmap" : "type");
         break;
       case "exam":
         go("exam");
@@ -518,48 +476,16 @@
         savedScroll = window.scrollY;
         go("complete");
         break;
-      case "toggle": {
-        const stage = stages().find((item) => item.id === control.dataset.id);
-        if (!stage) return;
-        const key = stepKey(stage);
-        const checked = !done.has(key);
-        control.disabled = true;
-        try {
-          await send(checked ? "단계완료" : "단계취소", key);
-        } finally {
-          control.disabled = false;
-        }
-        if (checked) done.add(key);
-        else done.delete(key);
-        if (allComplete()) {
-          savedScroll = window.scrollY;
-          go("complete");
-          return;
-        }
-
-        const card = control.closest(".timeline-item");
-        pose(
-          card.querySelector(".stage-summary img"),
-          checked ? "finish" : stagePose(stage),
-        );
-        card.classList.toggle("done", checked);
-        card.querySelector(".timeline-node").textContent = checked
-          ? "✓"
-          : String(stages().indexOf(stage) + 1).padStart(2, "0");
-        card.querySelector(".status").textContent = checked
-          ? "✓ 학습 완료"
-          : "학습 전";
-        control.textContent = checked ? "완료 취소" : "단계 완료 체크";
-        control.setAttribute("aria-pressed", String(checked));
-        document.querySelector(".celebration-guide")?.remove();
-
-        updateProgress();
-        break;
-      }
     }
   });
 
-  if (location.hash === "#exam") {
+  if (location.hash === "#roadmap") {
+    if (!preview && !stored.guideStarted) {
+      await api("/guide-start", {});
+      stored.guideStarted = true;
+    }
+    go(choice ? "roadmap" : "type");
+  } else if (location.hash === "#exam") {
     go("exam");
   } else if (location.hash === "#intro") {
     go("home");
@@ -569,19 +495,6 @@
     render();
   }
   main.addEventListener("click", async (e) => {
-    const rest = e.target.dataset.break;
-    if (rest === "coffee" || rest === "meal") {
-      pose($(".rest img"), rest);
-      $("#rest-title").textContent =
-        rest === "meal" ? "맛있게 드세요!" : "물 한 잔 마시며 쉬어 가요";
-      $(".rest p").textContent =
-        rest === "meal"
-          ? preview
-            ? "이 창을 열어 두면 식사 후 이어서 진행할 수 있어요."
-            : "학습 기록은 저장돼요. 식사 후에 이어서 진행하세요."
-          : "화면에서 잠시 눈을 떼고 편하게 숨을 골라 보세요.";
-      return;
-    }
     const a = e.target.closest("[data-link]");
     if (a) await send("클릭", a.dataset.link);
     const b = e.target.closest("[data-mark]");

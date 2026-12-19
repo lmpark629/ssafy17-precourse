@@ -2061,3 +2061,32 @@ a.resource:hover {
     min-height: 38px;
   }
 }
+
+.password-field { position:relative; min-width:0 }
+.password-field #sample-password { padding-right:50px }
+.password-field #show-password {
+  position:absolute; right:3px; top:50%; transform:translateY(-50%);
+  width:44px; height:44px; display:grid; place-items:center;
+  color:var(--muted); border-radius:10px;
+}
+#show-password[aria-pressed=false] .slash, .login-note:empty { display:none }
+.login-help { margin:15px auto 0; font-size:14px; line-height:1.65; color:var(--muted); word-break:keep-all }
+.exam-info .python-warning { color:#b42318; font-weight:800 }
+#feedback {
+  width:min(390px,90vw); padding:24px; border:0; border-top:7px solid var(--primary);
+  border-radius:18px; text-align:center; color:inherit; word-break:keep-all;
+}
+#feedback::backdrop { background:rgb(20 24 36 / 45%) }
+#feedback-message { line-height:1.65; margin:0 0 20px; font-weight:700 }
+#feedback form { margin:0; padding:0; border:0; box-shadow:none }
+#feedback button { width:100% }
+.topbar [hidden], .celebration-guide[hidden] { display:none }
+.topbar-links .topbar-login { white-space:nowrap; justify-content:center }
+@media(max-width:900px) {
+  .topbar-inner:has([data-guide]) { flex-direction:column; gap:10px; height:auto; padding-block:12px }
+  .topbar-inner .topbar-links { margin:0 auto; flex-wrap:wrap; justify-content:center; max-width:100% }
+}
+@media(max-width:590px) {
+  .topbar-links:has([data-guide]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; gap:5px }
+  .topbar-links:has([data-guide]) #logout { grid-column:1/-1 }
+}

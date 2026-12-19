@@ -12,38 +12,21 @@
   <body>
     <header class="topbar">
       <div class="shell topbar-inner">
-        <strong>SSAFY 17기</strong
-        ><a
-          href="/main.html#intro"
-          class="topbar-login"
-          data-guide="home"
-          id="info-link"
-          hidden
-          >사전학습 안내</a
-        ><a
-          class="topbar-login"
-          data-guide="exam"
-          id="exam-link"
-          hidden
-          href="/main.html#exam"
-          >분반테스트 안내</a
-        ><a href="/main.html#start" id="resume" hidden>로드맵으로</a
-        ><button class="topbar-login" id="logout">로그아웃</button>
+        <nav class="topbar-links" aria-label="페이지 이동"><button id="logout" class="topbar-login">로그아웃</button></nav>
       </div>
     </header>
     <main class="shell panel">
       <section class="intro">
         <img src="assets/idea.png" alt="아이디어를 떠올린 쌓피" />
         <h1></h1>
-        <p>학습 기간 · 2026.12.23 ~ 2027.01.17 · 한국 시간</p>
       </section>
       <section hidden id="my-progress"></section>
-      <form hidden id="password" method="post">
+      <dialog id="feedback" aria-labelledby="feedback-message">
+        <p id="feedback-message"></p>
+        <form method="dialog"><button class="button primary" autofocus>확인</button></form>
+      </dialog>
+      <form hidden novalidate id="password" method="post">
         <h2>비밀번호 변경</h2>
-        <p>
-          15~128자 · 아이디와 쉬운 반복 문구는 사용할 수 없어요. 변경 후 다시
-          로그인해 주세요.
-        </p>
         <label
           >현재 비밀번호<input
             name="pw"
@@ -56,8 +39,6 @@
             name="next"
             type="password"
             autocomplete="new-password"
-            minlength="15"
-            maxlength="128"
             required
         /></label>
         <label
@@ -67,6 +48,7 @@
             autocomplete="new-password"
             required
         /></label>
+        <p>비밀번호는 아이디와 동일하게 설정할 수 없습니다.</p>
         <button>변경하기</button>
       </form>
       <section hidden id="admin">

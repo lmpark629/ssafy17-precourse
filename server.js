@@ -322,27 +322,27 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       mustChange: false,
     });
   });
+  function passwordError(reason) {
+    throw Object.assign(new Error(), {status: 400, reason});
+  }
+  async function validateChange({pw, next, confirm}, id, currentHash) {
+    if (!pw) passwordError("missingCurrent");
+    if (!next) passwordError("missingNew");
+    if (!confirm) passwordError("missingConfirm");
+    if (![pw,next,confirm].every(v => typeof v === "string")) passwordError("policy");
+    if (pw.length > 128 || !(await argon.verify(currentHash, pw))) passwordError("incorrect");
+    if (next !== confirm) passwordError("mismatch");
+    if (next === id) passwordError("identity");
+    if (next === pw) passwordError("same");
+    // Keep the existing sign-in input ceiling.
+    if (next.length > 128) passwordError("policy");
+  }
   app.post("/admin-password", limit, async (q, r) => {
     check(local && q.s.admin, 403);
-    const { pw, next, confirm } = q.body;
-    check(
-      typeof pw === "string" &&
-        typeof next === "string" &&
-        next === confirm &&
-        next !== pw &&
-        next.trim().length >= 15 &&
-        next.length <= 128 &&
-        !next.toLowerCase().includes(admin) &&
-        !/(password|123456|qwerty|ssafy17|비밀번호|^(.{1,6})\2{2,}$)/i.test(
-          next,
-        ),
-    );
+    const { next } = q.body;
     await db.transaction(async (tx) => {
-      check(
-        (await validSession(q, tx)) &&
-          (await argon.verify(await adminHash(tx, true), pw)),
-        403,
-      );
+      check(await validSession(q, tx), 403);
+      await validateChange(q.body, admin, await adminHash(tx, true));
       const updated = await hash(next);
       await tx.query(
         "update local_admin set pw=$1,must_change=false where id=$2",
@@ -500,27 +500,11 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   });
   app.get("/me", (q, r) => r.json({ ...safe(q.user), demo }));
   app.post("/password", limit, async (q, r) => {
-    const { pw, next, confirm } = q.body;
-    check(
-      typeof pw === "string" &&
-        typeof next === "string" &&
-        next === confirm &&
-        next !== pw &&
-        next.trim().length >= 15 &&
-        next.length <= 128 &&
-        !next.toLowerCase().includes(q.s.id) &&
-        !/(password|123456|qwerty|ssafy17|비밀번호|^(.{1,6})\2{2,}$)/i.test(
-          next,
-        ),
-    );
+    const { next } = q.body;
     const fresh = await db.transaction(async (tx) => {
       const u = await get(q.s.id, tx);
-      check(
-        allowed(u) &&
-          (await validSession(q, tx)) &&
-          (await argon.verify(u.pw, pw)),
-        403,
-      );
+      check(allowed(u) && (await validSession(q, tx)), 403);
+      await validateChange(q.body, q.s.id, u.pw);
       u.pw = await hash(next);
       const first = u.state === "최초";
       u.state = "변경";

@@ -19,7 +19,7 @@
     sort = "",
     desc = false,
     filters = {};
-  $("h1").textContent = admin ? "사전학습 관리" : u.id + " · 마이페이지";
+  $("h1").textContent = admin ? "사전학습 관리" : u.id + " · MY PAGE";
   pose(
     $(".intro img"),
     admin
@@ -42,34 +42,58 @@
     };
     $("#password").before(toggle);
   }
-  $("#password").onsubmit = async (e) => {
-    e.preventDefault();
-    const result = await api(
-      admin ? "/admin-password" : "/password",
-      Object.fromEntries(new FormData(e.target)),
-    );
-    if (result.firstLogin) return location.replace("/main.html#intro");
-    alert("변경되었습니다. 새 비밀번호로 로그인하세요.");
-    location.replace(admin ? "/admin" : "/");
+  const form = $("#password");
+  const messages = {
+    missingCurrent: ["pw", "현재 비밀번호를 입력해 주세요."],
+    missingNew: ["next", "새 비밀번호를 입력해 주세요."],
+    missingConfirm: ["confirm", "새 비밀번호를 다시 입력해 주세요."],
+    incorrect: ["pw", "현재 비밀번호가 일치하지 않습니다. 다시 입력해 주세요."],
+    mismatch: ["confirm", "새 비밀번호와 비밀번호 확인 값이 일치하지 않습니다."],
+    identity: ["next", "아이디와 동일한 비밀번호는 사용할 수 없습니다."],
+    same: ["next", "현재 비밀번호와 다른 비밀번호를 설정해 주세요."],
+    policy: ["next", "비밀번호 설정 조건을 충족하지 않습니다. 조건을 확인해 주세요."],
+    failed: ["pw", "비밀번호 변경에 실패했습니다. 잠시 후 다시 시도해 주세요."],
+    success: [null, "비밀번호가 정상적으로 변경되었습니다."]
   };
-  if (!admin && u.state !== "변경") {
-    $("h1").textContent =
-      u.state === "최초" ? "첫 로그인 · 비밀번호 설정" : "비밀번호 재설정";
-    if (u.state === "최초")
-      $("#password p").textContent =
-        "15~128자 · 아이디와 쉬운 반복 문구는 사용할 수 없어요. 변경하면 사전학습 안내가 열립니다.";
-    return;
+  function notify(reason, redirect) {
+    const [name, message] = Object.hasOwn(messages, reason) ? messages[reason] : messages.failed;
+    const dialog = $("#feedback");
+    $("#feedback-message").textContent = message;
+    dialog.onclose = () => {
+      if (redirect) location.replace(redirect);
+      else if (name) form.elements[name].focus();
+    };
+    dialog.showModal();
   }
-  if (!admin) {
-    $("#info-link").hidden = false;
-    $("#exam-link").hidden = false;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    if (!values.pw) return notify("missingCurrent");
+    if (!values.next) return notify("missingNew");
+    if (!values.confirm) return notify("missingConfirm");
+    const submit = form.querySelector("button");
+    submit.disabled = true;
+    try {
+      const result = await api(admin ? "/admin-password" : "/password", values);
+      form.reset();
+      notify("success", result.firstLogin ? "/main.html#intro" : admin ? "/admin" : "/");
+    } catch (err) {
+      notify(err.status === 400 ? err.reason : "failed", err.status === 401 ? "/" : null);
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  if (admin || u.state !== "변경") {
+    $(".topbar-inner").insertAdjacentHTML("afterbegin","<strong>SSAFY 17기</strong>");
+    if (!admin) $("h1").textContent = u.state === "최초" ? "첫 로그인 · 비밀번호 설정" : "비밀번호 재설정";
   }
-  $("#resume").hidden = admin;
-
+  document.title = $("h1").textContent + " | SSAFY 17기";
+  if (!admin && u.state !== "변경") return;
   if (!admin) {
+    studentNav("panel");
     const { progress, type, track } = await api("/progress");
     const box = $("#my-progress");
-    box.innerHTML = `<p class="my-choice">${type ? esc(type) + " · " + esc(track) : "사전학습 안내에서 합격 유형과 트랙을 선택해 주세요."}</p>
+    box.innerHTML = `<p class="my-choice">${type ? esc(type) + " · " + esc(track) : "학습 로드맵에서 합격 유형과 트랙을 선택해 주세요."}</p>
     <div class="rates">${progress
       .map(({ kind, total, completed, percent }) => {
         const label =
@@ -84,7 +108,7 @@
     details.innerHTML = "<summary>비밀번호 변경</summary>";
     box.after(details);
     details.append($("#password"));
-    if (!type) $("#resume").hidden = true;
+
     return;
   }
   $("#study").hidden = false;
