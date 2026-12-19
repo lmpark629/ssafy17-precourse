@@ -218,11 +218,20 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     const bucket = digest(q.ip + "|" + id);
     const attempts = (
       await rows(
-        "insert into login_limits values($1,1,$2) on conflict(k) do update set tries=case when login_limits.until_ms<$3 then 1 else login_limits.tries+1 end, until_ms=case when login_limits.until_ms<$3 then $2 else login_limits.until_ms end returning tries",
+        "insert into login_limits values($1,1,$2) on conflict(k) do update set tries=case when login_limits.until_ms<=$3 then 1 else login_limits.tries+1 end, until_ms=case when login_limits.until_ms<=$3 then $2 else login_limits.until_ms end returning tries,until_ms",
         [bucket, now + 600000, now],
       )
     )[0];
-    check(attempts.tries <= 10, 429);
+    if (attempts.tries > 10) {
+      const seconds = Math.max(
+        1,
+        Math.ceil((Number(attempts.until_ms) - Date.now()) / 1000),
+      );
+      return r
+        .set("Retry-After", String(seconds))
+        .status(429)
+        .json({ error: true, retryAfter: seconds });
+    }
     let needsPassword = false;
     await db.transaction(async (tx) => {
       const u = isAdmin ? null : await get(id, tx);

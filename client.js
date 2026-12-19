@@ -44,6 +44,13 @@ async function api(url, body, download = false) {
       : {},
   );
   if (url === "/login") {
+    if (res.status === 429) {
+      const delay = Number(res.headers.get("Retry-After"));
+      throw Object.assign(new Error("로그인 시도 횟수를 초과했습니다."), {
+        retryAfter:
+          Number.isFinite(delay) && delay > 0 ? Math.ceil(delay) : 600,
+      });
+    }
     if (
       !res.headers.get("content-type")?.includes("application/json") &&
       res.status !== 429
@@ -114,9 +121,19 @@ if ($(".login-form") && location.protocol === "file:") {
     "계정 로그인과 학습 기록 저장은 서버에서만 이용할 수 있어요.";
 } else if ($(".login-form")) {
   const passwordInput = $("#sample-password");
+  const count = $("#pw-length");
+  const showLength = () => {
+    if (count)
+      count.textContent = passwordInput.value
+        ? passwordInput.value.length + "자"
+        : "";
+  };
+  passwordInput.addEventListener("input", showLength);
+  showLength();
   const reveal = $("#show-password");
   if (reveal)
     reveal.onclick = () => {
+      showLength();
       const visible = passwordInput.type === "text";
       passwordInput.type = visible ? "password" : "text";
       reveal.textContent = visible ? "비밀번호 보기" : "비밀번호 숨기기";
@@ -156,6 +173,7 @@ if ($(".login-form") && location.protocol === "file:") {
     e.preventDefault();
     if (!available || loginButton.disabled) return;
     if (!form.reportValidity()) return;
+    showLength();
     loginButton.disabled = true;
     try {
       const res = await api(
@@ -170,6 +188,27 @@ if ($(".login-form") && location.protocol === "file:") {
         $(".login-character"),
         err instanceof TypeError ? "tears" : "puzzled",
       );
+      if (err.retryAfter) {
+        const deadline = Date.now() + err.retryAfter * 1000;
+        const label = loginButton.textContent.trim();
+        const note = $(".login-note");
+        note.textContent =
+          "로그인 시도 횟수를 초과했습니다. 대기 후 자동완성된 비밀번호와 대소문자를 확인하세요.";
+        function tick() {
+          const left = Math.ceil((deadline - Date.now()) / 1000);
+          if (left > 0) {
+            loginButton.textContent =
+              Math.floor(left / 60) + "분 " + (left % 60) + "초 후 다시 시도";
+            setTimeout(tick, 1000);
+          } else {
+            loginButton.textContent = label;
+            loginButton.disabled = false;
+            note.textContent = "다시 로그인할 수 있습니다.";
+          }
+        }
+        tick();
+        return;
+      }
       $(".login-note").textContent =
         err instanceof TypeError
           ? "연결이 끊겼어요. 네트워크를 확인한 후 다시 시도해 주세요."

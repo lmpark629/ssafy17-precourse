@@ -27,6 +27,7 @@ async function run() {
         body: body ? JSON.stringify(body) : undefined,
       });
       assert.equal(res.status, status, path);
+      if (status === 429) assert(Number(res.headers.get("retry-after")) > 0);
       if (res.headers.has("set-cookie"))
         cookie = res.headers.get("set-cookie").split(";")[0];
       return res.headers.get("content-type")?.includes("json")
@@ -78,6 +79,27 @@ async function run() {
   assert.equal((await user("/history", {})).events.length, 5);
   await change("비활성");
   await user("/me", null, 401);
+  const limited = client();
+  const testLogin = { id: "test-limit-fixture", pw: initial };
+
+  // Seed an exhausted test bucket without sending repeated login requests.
+  const bucket = require("node:crypto")
+    .createHash("sha256")
+    .update("127.0.0.1|" + testLogin.id)
+    .digest("hex");
+  const end = Date.now() + 37000;
+  await db.query("insert into login_limits values ($1,10,$2)", [bucket, end]);
+  const blocked = await limited("/login", testLogin, 429);
+  assert(blocked.retryAfter > 0 && blocked.retryAfter <= 37);
+  assert.equal(
+    Number(
+      (await db.query("select until_ms from login_limits where k=$1", [bucket]))
+        .rows[0].until_ms,
+    ),
+    end,
+  );
+  await db.query("update login_limits set until_ms=0 where k=$1", [bucket]);
+  await limited("/login", testLogin, 401);
   console.log("PASS");
   server.close();
   await db.close();

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#FFD650" />
     <title>사전학습 로그인 | SSAFY 17기</title>
     <link rel="stylesheet" href="styles.css" />
-    <script defer src="client.js?v=active1"></script>
+    <script defer src="client.js?v=retry2"></script>
   </head>
   <body class="login-page">
     <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -44,7 +44,9 @@
             autocomplete="username"
             required
           />
-          <label for="sample-password">비밀번호</label>
+          <label for="sample-password"
+            >비밀번호 <span id="pw-length"></span
+          ></label>
           <input
             id="sample-password"
             type="password"
