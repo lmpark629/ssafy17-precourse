@@ -774,90 +774,6 @@ progress::-moz-progress-bar {
   transform: rotate(225deg);
   margin-top: 5px;
 }
-.stage-materials {
-  display: grid;
-  gap: 18px;
-  padding-bottom: 18px;
-}
-.materials-group {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-}
-.kind {
-  display: inline-block;
-  vertical-align: middle;
-  padding: 4px 9px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 800;
-}
-.kind.required {
-  background: var(--light);
-  color: #674906;
-}
-.kind.optional,
-.kind.reference {
-  background: #f0f1f3;
-  color: #454c5a;
-}
-.material {
-  border: 1px solid #eeece3;
-  border-radius: 12px;
-  padding: 14px;
-  background: #fffefa;
-}
-.material h4 {
-  font-size: 15px;
-}
-.material-audience {
-  margin-top: 3px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.material-lines {
-  padding-left: 1.2em;
-  margin-top: 7px;
-  color: #4d5360;
-  font-size: 14px;
-  line-height: 1.65;
-}
-.material-lines li {
-  padding: 1px 0;
-  overflow-wrap: anywhere;
-}
-.notice {
-  margin-top: 8px;
-  color: #675525;
-  font-size: 13px;
-}
-.resources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 11px;
-}
-.resource {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  min-height: 39px;
-  border: 1px solid #e1d7b6;
-  border-radius: 8px;
-  text-decoration: none;
-  color: #4e411d;
-  background: var(--white);
-  font-size: 13px;
-  line-height: 1.35;
-}
-.resource:hover {
-  background: var(--light);
-  text-decoration: underline;
-}
-.resource > span[aria-hidden] {
-  flex: 0 0 auto;
-}
 .stage-actions {
   display: flex;
   align-items: center;
@@ -1245,8 +1161,7 @@ progress::-moz-progress-bar {
     width: 39px;
     height: 44px;
   }
-  .stage-summary p,
-  .material-lines {
+  .stage-summary p {
     font-size: 13px;
   }
   .stage-meta {
@@ -1669,25 +1584,6 @@ progress::-moz-progress-bar {
 .exam-info p:last-child {
   font-size: 14px;
 }
-.exam-tags,
-.learning-unit {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-  min-width: 0;
-}
-.learning-unit {
-  width: 100%;
-  justify-content: space-between;
-  border-bottom: 1px solid #eee9dc;
-  padding-bottom: 6px;
-}
-.learning-unit .resource {
-  flex: 1 1 180px;
-  min-width: 0;
-}
 .honors ol,
 .rates {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1858,5 +1754,310 @@ progress::-moz-progress-bar {
   #resume {
     justify-content: center;
     text-align: center;
+  }
+}
+
+/* Shared roadmap subject cards */
+.stage-materials {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  padding: 10px 0 28px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.025em;
+}
+.materials-group {
+  --card-head: #f0f3f7;
+  --card-line: #dfe4eb;
+  --card-icons: #42618a;
+  --card-pane: #f6f8fb;
+  --card-action: #e4eefc;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+}
+.materials-group[data-kind="required"] {
+  --card-head: var(--primary);
+  --card-line: color-mix(in srgb, var(--primary) 42%, var(--line));
+  --card-pane: color-mix(in srgb, var(--light) 56%, white);
+  --card-icons: #a96900;
+  --card-action: var(--primary);
+}
+.materials-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.25;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+}
+.materials-group h3::before {
+  content: "";
+  width: 9px;
+  height: 1em;
+  border-radius: 100px;
+  background: var(--card-icons);
+}
+.materials-group[data-kind="required"] h3::before {
+  background: var(--primary);
+}
+.study-icon {
+  color: var(--card-icons);
+  flex: none;
+  vertical-align: middle;
+}
+.scope-exam {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 22px;
+  border-radius: 13px;
+  background: var(--card-pane);
+  border: 1px solid var(--card-line);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.scope-exam strong {
+  font-size: 19px;
+  flex: none;
+  line-height: 1.25;
+  padding-inline: 16px;
+  border-inline: 2px solid var(--primary);
+}
+.subject-card {
+  border: 1px solid var(--card-line);
+  border-radius: 15px;
+  overflow: hidden;
+  background: white;
+}
+.subject-card h4 {
+  padding: 11px 22px;
+  background: var(--card-head);
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 820;
+  letter-spacing: -0.035em;
+  line-height: 1.35;
+}
+.subject-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+}
+.subject-scope,
+.subject-resources {
+  min-width: 0;
+  border-radius: 12px;
+}
+.subject-scope {
+  border: 1px solid var(--card-line);
+  padding: 16px 17px;
+}
+.subject-resources {
+  background: var(--card-pane);
+  padding: 16px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.subject-body h5 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.subject-resources h5 {
+  padding-inline: 6px;
+  margin-bottom: 2px;
+}
+.subject-scope ul {
+  padding: 0;
+  list-style: none;
+  margin-top: 11px;
+}
+.subject-scope li {
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.65;
+  position: relative;
+  padding-left: 18px;
+}
+.subject-scope li + li {
+  margin-top: 5px;
+}
+.subject-scope li::before {
+  content: "";
+  background: var(--card-icons);
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  top: 0.64em;
+  left: 3px;
+}
+.scope-alert,
+.scope-note {
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 12px;
+  color: #495568;
+}
+.scope-alert {
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--light) 68%, white);
+  color: #483913;
+}
+.learning-unit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid var(--card-line);
+  border-radius: 11px;
+  padding: 8px 9px 8px 13px;
+}
+.resource {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+  min-width: 0;
+  min-height: 44px;
+  text-decoration: none;
+}
+.resource > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.resource span .study-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: -2px;
+}
+a.resource:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.learning-unit .mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  margin: 0;
+  padding: 7px 4px;
+  border-radius: 9px;
+  background: var(--card-action);
+  font-size: 15px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.learning-unit .mark .study-icon {
+  width: 19px;
+  height: 19px;
+  color: inherit;
+}
+.learning-unit .mark[aria-pressed="true"] {
+  color: #116344;
+  border-color: #96d4bb;
+  background: #e2f5ed;
+}
+.learning-unit .mark:hover {
+  border-color: currentColor;
+}
+.learning-unit .mark:disabled {
+  cursor: progress;
+}
+@media (max-width: 960px) {
+  .subject-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scope-exam {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 10px;
+    padding: 14px;
+  }
+  .scope-exam strong {
+    border: 0;
+    padding: 0;
+    font-size: 17px;
+  }
+  .scope-exam span {
+    grid-column: 2;
+    font-size: 15px;
+  }
+}
+@media (max-width: 600px) {
+  .timeline-item {
+    padding-left: 0;
+  }
+  .timeline-node,
+  .timeline-item::before {
+    display: none;
+  }
+  .stage-materials {
+    gap: 28px;
+  }
+  .materials-group {
+    gap: 14px;
+  }
+  .subject-card h4 {
+    padding: 12px 14px;
+  }
+  .subject-body {
+    padding: 9px;
+    gap: 9px;
+  }
+  .subject-scope,
+  .subject-resources {
+    padding: 12px 10px;
+  }
+  .subject-body h5 {
+    font-size: 17px;
+    gap: 7px;
+  }
+  .subject-scope li {
+    font-size: 15px;
+  }
+  .subject-resources h5 {
+    padding: 0;
+  }
+  .learning-unit {
+    padding: 9px;
+    grid-template-columns: minmax(0, 1fr) 114px;
+  }
+  .learning-unit .mark {
+    font-size: 14px;
+  }
+  .resource {
+    gap: 7px;
+  }
+  .resource > .study-icon {
+    width: 20px;
+  }
+}
+@media (max-width: 480px) {
+  .learning-unit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .learning-unit .mark {
+    width: 100%;
+  }
+  .resource {
+    min-height: 38px;
   }
 }

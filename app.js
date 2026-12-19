@@ -155,10 +155,31 @@
   </section>`;
   }
 
-  function resource(item) {
-    const filename = item.download;
+  const glyphs = {
+    range:
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10h8m-8 4h8"/>',
+    book: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
+    video:
+      '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3z" fill="currentColor"/>',
+    code: '<path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/>',
+    problem:
+      '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3h6v4H9zM8 14l3 3 5-6"/>',
+    external:
+      '<path d="M14 3h7v7M21 3 11 13m-1-9H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/>',
+    download: '<path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/>',
+    box: '<rect x="3" y="3" width="18" height="18" rx="3"/>',
+    check: '<path d="m4 12 5 5 11-11"/>',
+    info: '<circle cx="12" cy="12" r="10" fill="currentColor"/><path stroke="white" stroke-width="2.6" d="M12 11v6m0-10v.2"/>',
+  };
+  function glyph(name) {
+    return `<svg class="study-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${glyphs[name]}</svg>`;
+  }
+  function resource(link, stage) {
+    let href = link.url,
+      attr = 'target="_blank" rel="noopener noreferrer"';
+    const filename = link.download;
     if (filename && Object.hasOwn(data.downloads, filename)) {
-      if (!downloadUrls.has(filename)) {
+      if (!downloadUrls.has(filename))
         downloadUrls.set(
           filename,
           URL.createObjectURL(
@@ -167,49 +188,102 @@
             }),
           ),
         );
-      }
-      return `<a class="resource" data-link="${item.key}" href="${html(downloadUrls.get(filename))}" download="${html(filename)}">${html(item.label)} <span aria-hidden="true">↓</span></a>`;
+      href = downloadUrls.get(filename);
+      attr = `download="${html(filename)}"`;
+    } else if (!/^https?:\/\//i.test(href)) return "";
+    const icon = filename
+      ? "download"
+      : /youtu\.be|youtube\.com|영상/i.test(href + " " + link.label)
+        ? "video"
+        : stage.id === "algorithms"
+          ? "problem"
+          : /chatgpt\.com|gemini\.google|claude\.ai/.test(href)
+            ? "code"
+            : "book";
+    return `<a class="resource" data-link="${html(link.key)}" href="${html(href)}" ${attr}>${glyph(icon)}<span>${html(link.label)}&nbsp;${glyph(filename ? "download" : "external")}<span class="visually-hidden">${filename ? " 다운로드" : " 새 탭"}</span></span></a>`;
+  }
+  function markLabel(on) {
+    return glyph(on ? "check" : "box") + (on ? "학습 완료됨" : "학습 완료");
+  }
+  function studyRow(unit, stage) {
+    const on = marks.has(unit.key);
+    const link = unit.local
+      ? `<span class="resource">${glyph(unit.local)}${html(unit.label)}</span>`
+      : resource(unit, stage);
+    return `<div class="learning-unit">${link}<button type="button" class="mark" data-mark="${html(unit.key)}" aria-pressed="${on}" title="${on ? "완료 취소" : "학습 완료"}">${markLabel(on)}</button></div>`;
+  }
+  function subjectCard(item, stage) {
+    const title = item.title.split(" · ")[0];
+    const scope = [],
+      notes = [];
+    for (const line of item.lines) {
+      if (
+        /^(SW Expert Academy에서|필수 콘텐츠가 어렵다면|복습이 필요하면|후기에는)/.test(
+          line,
+        )
+      )
+        notes.push(line);
+      else scope.push(line);
     }
-    if (typeof item.url !== "string" || !/^https?:\/\//i.test(item.url))
-      return "";
-    return `<a class="resource" data-link="${item.key}" href="${html(item.url)}" target="_blank" rel="noopener noreferrer">${html(item.label)} <span aria-hidden="true">↗</span><span class="visually-hidden"> (새 탭)</span></a>`;
+    if (!scope.length)
+      scope.push(
+        [...new Set(item.links.map((l) => l.label.split(" · ")[0]))].join(
+          ", ",
+        ) || title,
+      );
+    const units = item.links.length
+      ? item.links
+      : item.unitKey
+        ? [
+            {
+              key: item.unitKey,
+              label: title,
+              local: item.unitKey === "unit-ai-garden" ? "code" : "book",
+            },
+          ]
+        : [];
+    return `<section class="subject-card">
+      <h4>${html(title)}</h4>
+      <div class="subject-body">
+        <div class="subject-scope">
+          <h5>${glyph("range")}학습 범위</h5>
+          <ul>${scope.map((line) => `<li>${html(line)}</li>`).join("")}</ul>
+          ${notes.map((note) => `<p class="scope-note">${html(note)}</p>`).join("")}
+          ${item.notice ? `<p class="scope-alert">${html(item.notice)}</p>` : ""}
+        </div>
+        <div class="subject-resources">
+          <h5>${glyph("book")}학습 자료 및 완료 체크</h5>
+          ${units.map((unit) => studyRow(unit, stage)).join("")}
+        </div>
+      </div>
+    </section>`;
   }
-
-  function section(item, audience, stage) {
-    return `<section class="material">
-    <h4>${html(item.title)}</h4>
- ${stage.id === "languages" && item.kind === "required" ? '<div class="exam-tags"><span class="kind required">필수학습</span><strong class="exam-badge">분반테스트 출제 범위</strong></div>' : ""}
-    ${audience ? `<p class="material-audience">${html(audience)}</p>` : ""}
-    ${item.lines.length ? `<ul class="material-lines">${item.lines.map((line) => `<li>${html(line)}</li>`).join("")}</ul>` : ""}
-    ${item.notice ? `<p class="notice">${html(item.notice)}</p>` : ""}
-    ${!item.links.length && item.unitKey ? `<button class="mark" data-mark="${item.unitKey}" aria-pressed="${marks.has(item.unitKey)}">${marks.has(item.unitKey) ? "✓ 완료 취소" : "학습 완료"}</button>` : ""}
-    ${item.links.length ? `<div class="resources">${item.links.map((link) => '<div class="learning-unit">' + resource(link) + '<button class="mark" data-mark="' + link.key + '" aria-pressed="' + marks.has(link.key) + '">' + (marks.has(link.key) ? "✓ 완료 취소" : "학습 완료") + "</button></div>").join("")}</div>` : ""}
-  </section>`;
-  }
-
   function stageMaterials(stage) {
     const items = [
-      ...stage.common.map((item) => [item, ""]),
-      ...(stage.byType?.[choice.type] || []).map((item) => [
-        item,
-        sourceType(choice.type).label,
-      ]),
-      ...(stage.byTrack?.[choice.track] || []).map((item) => [
-        item,
-        sourceTrack(choice.track).label,
-      ]),
+      ...stage.common,
+      ...(stage.byType?.[choice.type] || []),
+      ...(stage.byTrack?.[choice.track] || []),
     ];
     return Object.entries(kindNames)
       .map(([kind, label]) => {
-        const matches = items.filter(([item]) => item.kind === kind);
-        return matches.length
-          ? `<div class="materials-group"><h3><span class="kind ${kind}">${label}</span></h3>
-      ${matches.map(([item, audience]) => section(item, audience, stage)).join("")}</div>`
-          : "";
+        const matches = items.filter((item) => item.kind === kind);
+        if (!matches.length) return "";
+        const exam = stage.id === "languages" && kind === "required";
+        return `<section class="materials-group" data-kind="${kind}">
+        <h3>${label}</h3>
+        ${exam ? `<aside class="scope-exam">${glyph("info")}<strong>분반테스트 출제 범위</strong><span>STEP 2의 필수학습에 해당하는 아래 범위를 학습해 주세요.</span></aside>` : ""}
+        ${matches.map((item) => subjectCard(item, stage)).join("")}
+      </section>`;
       })
       .join("");
   }
-
+  function stagePose(stage) {
+    return (
+      { thinking: "read", languages: "code", algorithms: "idea", ai: "stars" }[
+        stage.id
+      ] || stage.image
+    );
+  }
   function updateProgress() {
     const active = stages();
     const completed = active.filter((stage) => done.has(stepKey(stage))).length;
@@ -302,11 +376,11 @@
               <h2>${html(stage.title)}</h2>
               <p>${html(stage.description)}</p>
             </div>
-            ${character(checked ? "finish" : stage.image, poseAlt[checked ? "finish" : stage.image])}
+            ${character(checked ? "finish" : stagePose(stage), poseAlt[checked ? "finish" : stagePose(stage)])}
           </div>
           <details data-step="${html(stage.id)}"${openSteps.has(stage.id) ? " open" : ""}>
             <summary>학습 내용과 자료 보기 <span aria-hidden="true"></span></summary>
-            <div class="stage-materials">${stage.id === "languages" ? examGuide() : ""}${stageMaterials(stage)}</div>
+            <div class="stage-materials">${stageMaterials(stage)}</div>
           </details>
           <div class="stage-actions">
             <span class="status">${checked ? "✓ 학습 완료" : "학습 전"}</span>
@@ -466,7 +540,7 @@
         const card = control.closest(".timeline-item");
         pose(
           card.querySelector(".stage-summary img"),
-          checked ? "finish" : stage.image,
+          checked ? "finish" : stagePose(stage),
         );
         card.classList.toggle("done", checked);
         card.querySelector(".timeline-node").textContent = checked
@@ -519,7 +593,8 @@
       await send(on ? "완료" : "취소", key);
       if (on) marks.add(key);
       else marks.delete(key);
-      b.textContent = on ? "✓ 완료 취소" : "학습 완료";
+      b.innerHTML = markLabel(on);
+      b.title = on ? "완료 취소" : "학습 완료";
       b.setAttribute("aria-pressed", on);
       if (screen === "roadmap") updateProgress();
     } finally {
