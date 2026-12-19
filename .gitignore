@@ -1,0 +1,8 @@
+node_modules/
+private-db/
+*.xlsx
+.env*
+*.log
+
+issued-db/
+*.xlsx.*

@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "accounts": "node accounts.js",
     "start": "node server.js",
     "test": "node test.js",
     "demo": "node demo.js",

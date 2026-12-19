@@ -3,6 +3,13 @@
   if (me.status === 401) return location.replace("/");
   const admin = me.status === 403,
     u = admin ? null : await me.json();
+  const { mustChange, issued } = admin ? await api("/admin-state") : {};
+  if (issued) {
+    $("#issue").hidden = true;
+    $("#recover").closest("label").hidden = true;
+    $("#admin details p").textContent =
+      "발급 파일로 등록된 계정입니다. 활성화 전에 대상자를 확인하세요. 비밀번호 초기화와 엑셀 다운로드에는 관리자 재인증이 필요합니다.";
+  }
   const esc = (x) =>
     String(x ?? "")
       .replaceAll("&", "&amp;")
@@ -25,14 +32,21 @@
           ? "notice"
           : "heart",
   );
-  $("#admin").hidden = !admin;
-  $("#password").hidden = admin;
+  $("#admin").hidden = !admin || mustChange;
+  $("#password").hidden = admin && !mustChange;
   $("#password").onsubmit = async (e) => {
     e.preventDefault();
-    await api("/password", Object.fromEntries(new FormData(e.target)));
+    await api(
+      admin ? "/admin-password" : "/password",
+      Object.fromEntries(new FormData(e.target)),
+    );
     alert("변경되었습니다. 새 비밀번호로 로그인하세요.");
-    location.replace("/");
+    location.replace(admin ? "/admin" : "/");
   };
+  if (mustChange) {
+    $("h1").textContent = "첫 로그인 · 관리자 비밀번호 변경";
+    return;
+  }
   if (!admin && u.state !== "변경") {
     $("h1").textContent =
       u.state === "최초" ? "첫 로그인 · 비밀번호 설정" : "비밀번호 재설정";

@@ -1488,3 +1488,5 @@ progress::-moz-progress-bar {
     padding: 6px 12px;
   }
 }
+
+.preview-note {padding:10px 16px;text-align:center;font-size:14px;background:#fff5cc;color:#54420d;word-break:keep-all}

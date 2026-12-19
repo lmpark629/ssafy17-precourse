@@ -43,7 +43,7 @@ const safe = (u) => {
 const check = (ok, status = 400) => {
   if (!ok) throw Object.assign(new Error(), { status });
 };
-async function create(dir = "memory://", demo = true) {
+async function create(dir = "memory://", demo = true, issued = null) {
   const db = new PGlite(dir),
     app = express(),
     sessions = new Map();
@@ -69,14 +69,18 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         sessions.delete(key);
   }, 60000);
   cleanup.unref();
-  const admin = process.env.ADMIN_ID || "operator";
+  const local = issued
+    ? await require("./accounts").initialize(db, issued.folder)
+    : null;
+  const admin = local?.id || process.env.ADMIN_ID || "operator";
   check(
-    /^[a-zA-Z][a-zA-Z0-9-]{2,39}$/.test(admin) &&
-      process.env.ADMIN_PASSWORD?.length >= 15 &&
+    (local ||
+      (/^[a-zA-Z][a-zA-Z0-9-]{2,39}$/.test(admin) &&
+        process.env.ADMIN_PASSWORD?.length >= 15)) &&
       process.env.ADMIN_SECRET?.length >= 32,
   );
-  const adminHash = await hash(process.env.ADMIN_PASSWORD),
-    otp = new TOTP({ secret: Secret.fromBase32(process.env.ADMIN_SECRET) });
+  let adminHash = local?.pw || (await hash(process.env.ADMIN_PASSWORD));
+  const otp = new TOTP({ secret: Secret.fromBase32(process.env.ADMIN_SECRET) });
   const audit = (action, target = "", tx = db) =>
     tx.query("insert into audit(actor,action,target) values($1,$2,$3)", [
       admin,
@@ -203,7 +207,43 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     r.clearCookie("sid").json({});
   });
   app.get("/panel", (q, r) => r.sendFile(__dirname + "/panel.html"));
+  app.get("/admin-state", (q, r) => {
+    check(q.s.admin, 403);
+    r.json({ issued: Boolean(local), mustChange: Boolean(local?.must_change) });
+  });
+  app.post("/admin-password", limit, async (q, r) => {
+    check(local && q.s.admin, 403);
+    const { pw, next, confirm } = q.body;
+    check(
+      typeof pw === "string" &&
+        typeof next === "string" &&
+        next === confirm &&
+        next !== pw &&
+        next.trim().length >= 15 &&
+        next.length <= 128 &&
+        !next.toLowerCase().includes(admin) &&
+        !/(password|123456|qwerty|ssafy17|비밀번호|^(.{1,6})\2{2,}$)/i.test(
+          next,
+        ),
+    );
+    const replacement = await db.transaction(async (tx) => {
+      check(sessions.has(q.token) && (await argon.verify(adminHash, pw)), 403);
+      const updated = await hash(next);
+      await tx.query(
+        "update local_admin set pw=$1,must_change=false where id=$2",
+        [updated, admin],
+      );
+      await audit("관리자 비밀번호 변경", "", tx);
+      return updated;
+    });
+    invalidate(admin);
+    adminHash = replacement;
+    local.must_change = false;
+    r.clearCookie("sid").json({});
+  });
   app.use("/manage", (q, r, next) => {
+    check(!local?.must_change, 403);
+    if (local && q.path === "/issue") check(false, 409);
     check(q.s.admin, 403);
     next();
   });

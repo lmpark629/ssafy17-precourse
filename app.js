@@ -3,7 +3,28 @@
 
   const data = window.SSAFY_LEARNING;
   const main = document.querySelector("main");
-  const storageKey = "ssafy17-prelearning-v1";
+  const preview = location.protocol === "file:";
+  if (!data) throw Error("Missing learning-data.js");
+  if (preview) {
+    let index = 0;
+    for (const stage of data.stages) {
+      for (const items of [
+        stage.common,
+        ...Object.values(stage.byType || {}),
+        ...Object.values(stage.byTrack || {}),
+      ]) {
+        for (const item of items)
+          for (const link of item.links) link.key = "c" + index++;
+      }
+    }
+    document.querySelector(".topbar-links").innerHTML =
+      '<span class="topbar-login">미리보기</span>';
+    const note = document.createElement("p");
+    note.className = "preview-note";
+    note.textContent =
+      "미리보기에서는 새로고침하거나 창을 닫으면 학습 기록이 초기화돼요.";
+    main.before(note);
+  }
   const screens = ["type", "track", "roadmap", "complete"];
   const screenNames = ["합격 유형", "합격 트랙", "학습 로드맵", "학습 완료"];
   const kindNames = {
@@ -19,10 +40,13 @@
       sourceType(choice?.type)?.tracks.includes(choice?.track) &&
       sourceTrack(choice.track),
     );
-  const stored = await api("/me");
+  const stored = preview
+    ? { choice: null, done: [], marks: [] }
+    : await api("/me");
   stored.done = new Set(stored.done);
   const marks = new Set(stored.marks);
-  const send = (kind, key) => api("/learn", { kind, key, ...choice });
+  const send = (kind, key) =>
+    preview ? Promise.resolve() : api("/learn", { kind, key, ...choice });
   let choice = stored.choice;
   let draft = { ...choice };
   let done = stored.done;
@@ -311,7 +335,7 @@
       })
       .join("")}</ol>
     ${allComplete() ? `<aside class="guide celebration-guide">${character("victory", poseAlt.victory)}<p><strong>모든 단계의 완료를 체크했어요!</strong></p><button class="button primary small" type="button" data-action="show-complete">완료 화면 보기</button></aside>` : ""}
-    <p class="storage-note">선택과 완료 기록은 내 계정에 저장돼요. 자료 완료와 단계 완료는 각각 체크해 주세요.</p>`;
+    <p class="storage-note">${preview ? "미리보기 기록은 이 창에서만 유지돼요." : "선택과 완료 기록은 내 계정에 저장돼요."} 자료 완료와 단계 완료는 각각 체크해 주세요.</p>`;
   }
 
   function complete() {
@@ -334,7 +358,7 @@
             ? complete()
             : roadmap();
     if (screen === "roadmap") updateProgress();
-    document.title = `${main.querySelector("h1").innerText.replace(/\s+/g, " ")} | SSAFY 17기 사전학습`;
+    document.title = `${main.querySelector("h1").textContent.replace(/\s+/g, " ")} | SSAFY 17기 사전학습`;
   }
 
   function go(next, scroll = 0) {
@@ -362,7 +386,7 @@
     event.preventDefault();
     if (screen === "type" && sourceType(draft.type)) go("track");
     else if (screen === "track" && validChoice(draft)) {
-      await api("/learn", { kind: "선택", ...draft });
+      if (!preview) await api("/learn", { kind: "선택", ...draft });
       choice = { ...draft };
       openSteps.clear();
       savedScroll = 0;
@@ -467,7 +491,9 @@
         rest === "meal" ? "맛있게 드세요!" : "물 한 잔 마시며 쉬어 가요";
       $(".rest p").textContent =
         rest === "meal"
-          ? "학습 기록은 저장돼요. 식사 후에 이어서 진행하세요."
+          ? preview
+            ? "이 창을 열어 두면 식사 후 이어서 진행할 수 있어요."
+            : "학습 기록은 저장돼요. 식사 후에 이어서 진행하세요."
           : "화면에서 잠시 눈을 떼고 편하게 숨을 골라 보세요.";
       return;
     }
@@ -493,4 +519,11 @@
     const a = e.target.closest("[data-link]");
     if (a && e.button === 1) send("클릭", a.dataset.link);
   });
-})();
+})().catch(() => {
+  const message = document.getElementById("load-message");
+  if (message)
+    message.textContent =
+      location.protocol === "file:"
+        ? "학습 자료를 열 수 없어요. ZIP 전체를 압축 해제하고 main.html과 같은 폴더에 learning-data.js, client.js, app.js가 있는지 확인해 주세요."
+        : "학습 정보를 불러올 수 없어요. 서버 연결을 확인하고 다시 로그인해 주세요.";
+});

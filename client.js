@@ -82,7 +82,14 @@ if ($("#logout"))
     await api("/logout", {});
     location.replace("/");
   };
-if ($(".login-form")) {
+if ($(".login-form") && location.protocol === "file:") {
+  $("#login-title").textContent = "사전학습 미리보기";
+  $(".login-form").outerHTML =
+    '<a class="button login-submit" href="main.html">로드맵 열기 →</a>';
+  $(".login-home").href = "main.html";
+  $(".login-note").textContent =
+    "계정 로그인과 학습 기록 저장은 서버에서만 이용할 수 있어요.";
+} else if ($(".login-form")) {
   const admin = location.pathname === "/admin";
   if (admin) {
     pose($(".login-character"), "code");
