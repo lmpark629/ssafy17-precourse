@@ -2217,3 +2217,45 @@ a.resource:hover {
 .panel-eye[aria-pressed=false] .slash { display:none }
 .algorithm-reference h5 { display:flex; align-items:center; gap:8px; font-size:17px; margin:0 }
 .exam-info h1 { font-size:clamp(22px,3vw,30px); margin:0 0 14px }
+
+/* STEP 4-1 */
+.trend-table {
+  container-type:inline-size;
+  border:1px solid var(--card-line);
+  border-radius:15px;
+  overflow:hidden;
+  background:white;
+}
+.trend-heading, .trend-topic {
+  display:grid;
+  grid-template-columns: minmax(205px,22%) minmax(0,1fr);
+  align-items:center;
+  padding:0 16px;
+}
+.trend-heading {
+  background:var(--card-pane);
+  color:#485366;
+  font-weight:700;
+  font-size:14px;
+  padding-block:10px;
+}
+.trend-topic, .trend-topic .learning-unit + .learning-unit { border-top:1px solid var(--card-line) }
+.trend-topic h4 { margin:0; padding-right:14px; font-size:15px; font-weight:750 }
+.trend-topic .learning-unit {
+  padding:8px 0; border:0; border-radius:0;
+  grid-template-columns:minmax(0,1fr) 116px;
+}
+.trend-topic .resource { font-size:14px; font-weight:500; gap:8px }
+.trend-topic .resource > svg { width:19px; height:19px; flex:none }
+.trend-topic .mark { font-size:14px }
+.trend-topic .mark[aria-pressed="false"] { background:var(--card-head) }
+@container (max-width:740px) {
+  .trend-heading { display:none }
+  .trend-topic { display:block; padding:0 12px }
+  .trend-topic:first-of-type { border:0 }
+  .trend-topic h4 { padding:10px 12px; margin:0 -12px; background:var(--card-pane) }
+}
+@container (max-width:480px) {
+  .trend-topic .learning-unit { grid-template-columns:minmax(0,1fr); gap:4px }
+  .trend-topic .mark { width:116px; justify-self:end }
+}

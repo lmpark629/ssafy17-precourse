@@ -214,6 +214,22 @@
       : resource(unit, stage);
     return `<div class="learning-unit">${link}<button type="button" class="mark" data-mark="${html(unit.key)}" aria-pressed="${on}" title="${on ? "완료 취소" : "학습 완료"}">${markLabel(on)}</button></div>`;
   }
+  function trendTable(links, stage) {
+    const groups = new Map();
+    for (const link of links) {
+      const topic = link.topic || stage.title;
+      if (!groups.has(topic)) groups.set(topic, []);
+      groups.get(topic).push(link);
+    }
+    return `<div class="trend-table">
+      <div class="trend-heading" aria-hidden="true"><span>주제</span><span>제목 (바로가기)</span></div>
+      ${Array.from(groups, ([topic, videos]) => `
+        <section class="trend-topic">
+          <h4>${html(topic)}</h4>
+          <div>${videos.map(video => studyRow(video, stage)).join("")}</div>
+        </section>`).join("")}
+    </div>`;
+  }
   function subjectCard(item, stage) {
     if (stage.id === "algorithms" && item.kind === "reference") {
       return `<section class="subject-resources algorithm-reference">
@@ -293,7 +309,9 @@
         return `<section class="materials-group" data-kind="${kind}">
         <h3>${label}</h3>
         ${exam ? `<aside class="scope-exam">${glyph("info")}<strong>분반테스트 출제 범위</strong><span>STEP 2의 필수학습에 해당하는 아래 범위를 학습해 주세요.</span></aside>` : ""}
-        ${matches.map((item) => subjectCard(item, stage)).join("")}
+        ${stage.id === "ai-trend"
+          ? trendTable(matches.flatMap(item => item.links), stage)
+          : matches.map(item => subjectCard(item, stage)).join("")}
       </section>`;
       })
       .join("");

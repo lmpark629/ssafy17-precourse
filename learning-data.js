@@ -369,26 +369,32 @@ window.SSAFY_LEARNING = {
           ],
           "links": [
             {
+              "topic": "인공지능 트렌드",
               "label": "[2027 AI·ICT 기술전망 컨퍼런스] 2027 AI·ICT 10대이슈",
               "url": "https://youtu.be/FsFKyPDbTCo?si=k79om-CNAYjzX1z4"
             },
             {
+              "topic": "컨텍스트 엔지니어링",
               "label": "Context Engineering for AI Agents: 4 Failure Modes to Avoid",
               "url": "https://www.youtube.com/watch?v=BwXremQ-i6I"
             },
             {
+              "topic": "Physical AI",
               "label": "전 세계가 주목하는 휴머노이드! ‘제조업 강국’ 한국의 승부수는? (feat. 한재권 교수) [취미는 과학/86화 확장판]",
               "url": "https://www.youtube.com/watch?v=79VpEZ2qQ8c"
             },
             {
+              "topic": "AI 시대의 개발자",
               "label": "스탠포드에서 빅테크로 조용히 퍼지는 개발자 생존법, 대부분 모릅니다",
               "url": "https://www.youtube.com/watch?v=qEF-eUaTq0Y"
             },
             {
+              "topic": "AI 시대의 업무 프로세스 설계",
               "label": "하버드에서 가르치는 AI Native 강의 18분 요약",
               "url": "https://www.youtube.com/watch?v=WvdLd87OO9o"
             },
             {
+              "topic": "AI 문제 해결력",
               "label": "AI 시대, 기업이 찾는 상위 1% 인재는 무엇이 다를까?｜메타 시니어 엔지니어의 문제해결법 (feat. AX 인재전쟁)",
               "url": "https://www.youtube.com/watch?v=ViJxFYuVcfs&t=28s"
             }
@@ -447,28 +453,28 @@ window.SSAFY_LEARNING = {
           "title": "AI 시대의 전문성·경쟁력과 주요 용어",
           "kind": "optional",
           "lines": [
-            "AI 시대의 전문성, AI 주요 용어, AI 시대의 경쟁력, 인공지능·머신러닝 핵심 용어 자료를 살펴보세요."
+            "AI 시대의 전문성, AI 주요 용어, AI 시대의 경쟁력 관련 영상를 살펴보세요."
           ],
           "links": [
             {
+              "topic": "AI 시대의 전문성",
               "label": "AI가 직업을 대체한다? 앞으로 살아남는 직장인의 생존 공식 (김난도 교수)",
               "url": "https://www.youtube.com/watch?v=wWMQFjw3rTQ"
             },
             {
+              "topic": "AI 시대의 전문성",
               "label": "\"OO해줘\" 라고 명령하시면 안 됩니다 | 서울대 박현우 교수 | 샤로잡다 시즌2",
               "url": "https://youtu.be/jHbNYb6Eg_s?si=sh0plMac55OuPqiR"
             },
             {
+              "topic": "AI 주요 용어 정리",
               "label": "모르면 따라가기 힘든 Ai 용어정리 12개 딱 한장으로 끝! (바이브코딩 지도 2부)",
               "url": "https://www.youtube.com/watch?v=N3st1ZrB_zc"
             },
             {
+              "topic": "AI 시대의 경쟁력",
               "label": "스탠퍼드 교수가 6년간 실험하고 내린 결론: AI시대에도 배워야합니다",
               "url": "https://www.youtube.com/watch?v=_qYUwrJ_XHo"
-            },
-            {
-              "label": "AI 동향과 이슈로 살펴보는 AI 시대에 꼭 알아야 할 핵심용어 2026",
-              "url": "https://www.nia.or.kr/site/nia_kor/ex/bbs/View.do?cbIdx=82618&bcIdx=30245&parentSeq=30245"
             }
           ]
         },
