@@ -171,7 +171,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
       strictTransportSecurity: false,
     }),
-    express.json({ limit: "16kb" }),
+    (q,r,next) => express.json({limit:q.path === "/manage/archive-issuance" ? "300kb" : "16kb"})(q,r,next),
   );
   app.use(async (req, res, next) => {
     res.set("Cache-Control", "no-store");
@@ -413,6 +413,26 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     if (local && q.path === "/issue") check(false, 409);
     check(q.s.admin, 403);
     next();
+  });
+  // Temporary, admin-only, pinned, additive backfill of the original issued hash set.
+  app.post("/manage/archive-issuance", limit, async (q,r) => {
+    check(local && q.s.admin && typeof q.body.pw === "string",403);
+    check(await argon.verify(await adminHash(), q.body.pw),403);
+    const batch = JSON.stringify(q.body.batch);
+    check(digest(batch) === "781559a73dedd8bf9daf44949e54a96cb262ea56310870c14c42006084a0baa1",403);
+    const total = await db.transaction(async tx=>{
+      check(await validSession(q, tx),401);
+      await tx.query("create table if not exists initial_credentials(id text primary key references students(id) on delete cascade,encoded text not null)");
+      await tx.query(`insert into initial_credentials(id,encoded)
+        select s.id,t.pw from students s join json_to_recordset($1::json) as t(id text,pw text) on t.id=s.id
+        on conflict(id) do nothing`,[batch]);
+      const [result] = await rows(`select count(*)::int n from initial_credentials a
+        join json_to_recordset($1::json) as t(id text,pw text) on t.id=a.id and a.encoded=t.pw`,[batch],tx);
+      check(result.n===2000,409);
+      await audit("최초 발급 해시 보관",String(result.n),tx);
+      return result.n;
+    });
+    r.json({total});
   });
   let busy = false;
   app.use(
