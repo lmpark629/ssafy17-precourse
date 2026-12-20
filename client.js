@@ -130,7 +130,7 @@ if ($(".topbar-links")) {
   if ($("#main")) studentNav();
 }
 for (const brand of document.querySelectorAll(".brand")) {
-  brand.innerHTML = `<svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"><rect x="5" y="5" width="22" height="16" rx="2"/><path d="M5 21l-3 5h28l-3-5M13 24h6"/></svg><span class="brand-name">SSAFY 17기 사전학습</span>`;
+  brand.innerHTML = '<img class="ssafy-logo" src="assets/ssafy-logo.svg" alt="SSAFY" width="76" height="54"><span class="brand-name">17기 사전학습</span>';
 }
 if ($("#logout") && location.protocol !== "file:") {
   const leave = () => {

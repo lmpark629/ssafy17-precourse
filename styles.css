@@ -2102,7 +2102,7 @@ a.resource:hover {
 .math17 { max-width:920px; margin:32px auto 60px }
 .math17 .intro17 .character { width:clamp(88px,14vw,146px); height:auto }
 .brand .brand-name { color:#15171b; font-size:clamp(17px,2.2vw,22px) }
-.topbar-inner .brand svg { flex:none }
+.brand .ssafy-logo { flex:none; width:clamp(60px, 7.5vw, 76px); height:auto; display:block }
 @media(max-width:1000px){
  .topbar-inner:has([data-guide]) { flex-direction:column; gap:10px; height:auto; padding-block:12px }
  .topbar-inner .topbar-links { margin:0 auto; max-width:100%; justify-content:center; flex-wrap:wrap }
