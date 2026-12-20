@@ -76,19 +76,19 @@
     try {
       const result = await api(admin ? "/admin-password" : "/password", values);
       form.reset();
-      notify("success", result.firstLogin ? "/main.html#intro" : admin ? "/admin" : "/");
+      notify("success", admin ? "/admin" : "/");
     } catch (err) {
       notify(err.status === 400 ? err.reason : "failed", err.status === 401 ? "/" : null);
     } finally {
       submit.disabled = false;
     }
   };
-  if (admin || u.state !== "변경") {
+  if (admin) {
     $(".topbar-inner").insertAdjacentHTML("afterbegin","<strong>SSAFY 17기</strong>");
-    if (!admin) $("h1").textContent = u.state === "최초" ? "첫 로그인 · 비밀번호 설정" : "비밀번호 재설정";
+
   }
   document.title = $("h1").textContent + " | SSAFY 17기";
-  if (!admin && u.state !== "변경") return;
+
   if (!admin) {
     studentNav("panel");
     const { progress, type, track } = await api("/progress");
@@ -118,7 +118,7 @@
     유형: ["SW전공", "SW비전공", "미선택"],
     트랙: ["AI Application Track", "Physical AI Track", "미선택"],
     로그인: ["로그인", "미로그인"],
-    변경: ["최초", "변경", "재설정"],
+    변경: ["최초", "변경", "복원", "재설정"],
     활동: ["클릭", "미클릭"],
   };
   $("#options").innerHTML = Object.entries(choices)
@@ -309,7 +309,7 @@
           action +
           "하시겠습니까?" +
           (resetting
-            ? " 별도 본인 확인을 마쳤으며 아이디와 같은 비밀번호가 24시간 허용됩니다. 즉시 변경하도록 안내하세요."
+            ? " 본인 확인을 마쳤으며 해당 계정의 최초 발급 비밀번호로 복원합니다. 기존 세션은 종료됩니다."
             : ""),
       )
     )

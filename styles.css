@@ -2090,3 +2090,27 @@ a.resource:hover {
   .topbar-links:has([data-guide]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; gap:5px }
   .topbar-links:has([data-guide]) #logout { grid-column:1/-1 }
 }
+
+/* Preparation and AI math share a numbered guide. */
+.instructions17 { line-height:1.7; overflow-wrap:anywhere; word-break:keep-all; margin:18px 0 0 }
+.instructions17 ol { counter-reset:instruction; padding:0; list-style:none; display:grid; gap:14px; margin:16px 0 }
+.instructions17 li { background:white; border:1px solid var(--line); border-radius:16px; padding:22px 24px 22px 70px; position:relative; counter-increment:instruction }
+.instructions17 li::before { content:counter(instruction); position:absolute; top:20px; left:20px; width:34px; height:34px; display:grid; place-items:center; background:var(--primary); font-weight:900; border-radius:50% }
+.instructions17 :is(h2,h3,h4) { font-size:20px; margin:0; line-height:1.55 }
+.instructions17 :is(p,.button) { margin:10px 0 0 }
+.instructions17 .button { max-width:100%; white-space:normal; text-align:center; text-decoration:none }
+.math17 { max-width:920px; margin:32px auto 60px }
+.math17 .intro17 .character { width:clamp(88px,14vw,146px); height:auto }
+.brand .brand-name { color:#15171b; font-size:clamp(17px,2.2vw,22px) }
+.topbar-inner .brand svg { flex:none }
+@media(max-width:1000px){
+ .topbar-inner:has([data-guide]) { flex-direction:column; gap:10px; height:auto; padding-block:12px }
+ .topbar-inner .topbar-links { margin:0 auto; max-width:100%; justify-content:center; flex-wrap:wrap }
+}
+@media(max-width:600px){
+ .instructions17 li { padding:16px }
+ .instructions17 li::before { top:14px; left:14px; height:28px; width:28px }
+ .instructions17 li :is(h2,h4) { padding-left:36px; font-size:17px; min-height:30px }
+ .instructions17 .button { padding:12px; font-size:14px }
+ .instructions17 { font-size:15px }
+}

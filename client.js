@@ -83,6 +83,7 @@ async function api(url, body, download = false) {
       {
         401: "로그인 정보, 계정 활성화 상태와 운영 기간을 확인하세요.",
         403: "권한 또는 현재 비밀번호를 확인하세요.",
+        422: "최초 발급 기록이 없어 비밀번호를 복원할 수 없습니다. 원본 발급 자료를 확인하세요.",
         409: "현재 상태와 요청이 일치하지 않습니다. 새로고침하세요.",
         429: "시도가 많습니다. 잠시 후 다시 시도하세요.",
       }[res.status] || "입력값과 계정 상태를 확인해 주세요.",
@@ -114,7 +115,7 @@ document.addEventListener(
 function studentNav(active) {
   const links = $(".topbar-links");
   const main = !!$("#main");
-  const tabs = [["home","사전학습 소개","intro"],["exam","분반테스트 안내","exam"],["roadmap","학습 로드맵","roadmap"]];
+  const tabs = [["home","사전학습 소개","intro"],["roadmap","학습 로드맵","roadmap"],["math","AI 기초수학","math"]];
   const brand = $(".topbar .brand");
   brand.hidden = false;
   if (!main) brand.onclick = () => location.assign("/main.html#intro");
@@ -125,14 +126,32 @@ function studentNav(active) {
   if (active) links.querySelector('[data-guide="'+active+'"]').setAttribute("aria-current","page");
 }
 if ($(".topbar-links")) {
-  $(".topbar-links").insertAdjacentHTML("beforebegin", `<button hidden class="brand" type="button" data-action="home" aria-label="SSAFY 17기 첫 화면"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">SSAFY <span>17기</span></span></button>`);
+  $(".topbar-links").insertAdjacentHTML("beforebegin", `<button hidden class="brand" type="button" data-action="home" aria-label="SSAFY 17기 첫 화면"></button>`);
   if ($("#main")) studentNav();
 }
-if ($("#logout"))
-  $("#logout").onclick = async () => {
-    await api("/logout", {});
+for (const brand of document.querySelectorAll(".brand")) {
+  brand.innerHTML = `<svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"><rect x="5" y="5" width="22" height="16" rx="2"/><path d="M5 21l-3 5h28l-3-5M13 24h6"/></svg><span class="brand-name">SSAFY 17기 사전학습</span>`;
+}
+if ($("#logout") && location.protocol !== "file:") {
+  const leave = () => {
+    document.body.hidden = true;
     location.replace("/");
   };
+  // A restored history page remains hidden until the server authenticates a fresh request.
+  window.addEventListener("pagehide", () => { document.body.hidden = true; });
+  window.addEventListener("storage", e => {
+    if (e.key === "ssafy-logout") leave();
+  });
+  $("#logout").onclick = async e => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+      await api("/logout", {});
+      try { localStorage.setItem("ssafy-logout", String(Date.now())); } catch {}
+      leave();
+    } finally { button.disabled = false; }
+  };
+}
 if ($(".login-form") && location.protocol === "file:") {
   $("#login-title").textContent = "사전학습 미리보기";
   $(".login-form").outerHTML =

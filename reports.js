@@ -47,7 +47,7 @@ module.exports = ({
         !q.s.admin &&
           (
             await rows(
-              "select id from students where id=$1 and profile->>'state'='변경' and profile->>'active'='true'",
+              "select id from students where id=$1 and profile->>'state' in ('변경','최초','복원') and profile->>'active'='true'",
               [q.s.id],
             )
           ).length,
@@ -100,9 +100,7 @@ module.exports = ({
         ? "미로그인"
         : u.state === "재설정"
           ? "재설정 대기"
-          : !u.initial
-            ? "최초 미변경"
-            : !u.type
+          : !u.type
               ? "미선택"
               : !clicks.length
                 ? "미클릭"
@@ -271,7 +269,7 @@ module.exports = ({
           기준일: k(Date.now()),
           기간: (f.from || "처음") + " ~ " + (f.to || "현재"),
           기준: "클릭과 활동은 조회 기간, 계정과 완료는 현재 상태. 참여율은 활성 계정 기준",
-          분류: "미로그인→재설정→최초 미변경→미선택→미클릭→완료 미체크 순으로 한 번만 분류",
+          분류: "미로그인→재설정→미선택→미클릭→완료 미체크 순으로 한 번만 분류",
           ...summary,
         }).map(([지표, 값]) => ({ 지표, 값 })),
       );

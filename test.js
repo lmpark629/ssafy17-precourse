@@ -62,11 +62,11 @@ async function run() {
   await change("배정");
   await user("/login", { id, pw: initial }, 401);
   await change("활성");
-  await user("/login", { id, pw: initial });
-  await user("/main.html", null, 403);
+  assert.equal((await user("/login", { id, pw: initial })).needsPassword, false);
+  await user("/main.html");
   const oldSession = client();
   await oldSession("/login", { id, pw: initial });
-  await user("/guide.js", null, 403);
+  await user("/guide.js");
   for (const [pw, value, confirm, reason] of [
     ["", next, next, "missingCurrent"],
     [initial, "", next, "missingNew"],
@@ -80,10 +80,9 @@ async function run() {
     const error = await user("/password", { pw, next: value, confirm }, 400);
     assert.equal(error.reason, reason);
   }
-  assert.equal(
-    (await user("/password", { pw: initial, next, confirm: next })).firstLogin,
-    true,
-  );
+  await user("/password", { pw: initial, next, confirm: next });
+  await user("/me",null,401);
+  await user("/login",{id,pw:next});
   await oldSession("/me", null, 401);
   const touched = async () => Number((await db.query(
     "select touched from login_sessions where id=$1", [id])).rows[0].touched);
@@ -161,9 +160,15 @@ async function run() {
     argon.verify = verify;
   }
   await user("/me", null, 401);
-  await user("/login", { id, pw: id });
-  await user("/history", {}, 403);
-  await user("/password", { pw: id, next, confirm: next });
+  await user("/login", { id, pw: id },401);
+  assert.equal((await user("/login", { id, pw: initial })).needsPassword,false);
+  const restored=await user("/me");
+  assert.equal(restored.state,"복원");
+  assert.equal(restored.encoded,undefined);
+  assert.equal(restored.choice.type,choice.type);
+  assert.equal((await user("/history", {})).events.length,8);
+  await user("/main.html");
+  await user("/password", { pw: initial, next, confirm: next });
   await user("/me", null, 401);
   await user("/login", { id, pw: next });
   assert.equal((await user("/history", {})).events.length, 8);

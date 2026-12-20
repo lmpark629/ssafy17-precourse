@@ -217,10 +217,11 @@
   function subjectCard(item, stage) {
     const title = item.title.split(" · ")[0];
     const scope = [],
-      notes = [];
+      notes = [], routes = [];
     for (const line of item.lines) {
+      if (line.startsWith("SW Expert Academy에서")) { routes.push(line); continue; }
       if (
-        /^(SW Expert Academy에서|필수 콘텐츠가 어렵다면|복습이 필요하면|후기에는)/.test(
+        /^(필수 콘텐츠가 어렵다면|복습이 필요하면|후기에는)/.test(
           line,
         )
       )
@@ -254,8 +255,9 @@
           ${item.notice ? `<p class="scope-alert">${html(item.notice)}</p>` : ""}
         </div>
         <div class="subject-resources">
-          <h5>${glyph("book")}학습 자료 및 완료 체크</h5>
+          <h5>${glyph("book")}학습자료</h5>
           ${units.map((unit) => studyRow(unit, stage)).join("")}
+          ${routes.map(line => `<p class="scope-note">${html(line)}</p>`).join("")}
         </div>
       </div>
     </section>`;
@@ -320,7 +322,7 @@
       ${character("journey", "가방을 메고 길을 나서는 쌓피")}
       <p aria-live="polite"><strong></strong><br><span></span></p>
     </aside>
-    <ol class="timeline" aria-label="권장 학습 순서">${active
+    <ol class="timeline" aria-label="권장 학습 순서">${prep17()}${active
       .map((stage, index) => {
         const number = String(index + 1).padStart(2, "0");
         const topic = stage.byTrack
@@ -362,10 +364,10 @@
   }
 
   function render() {
-    guideTab17(["home","exam"].includes(screen) ? screen : "roadmap");
+    guideTab17(["home","math"].includes(screen) ? screen : "roadmap");
     main.innerHTML =
-      screen === "exam"
-        ? examPage17()
+      screen === "math"
+        ? math17()
         : screen === "home"
           ? orientation17(choice)
           : screen === "type" || screen === "track"
@@ -377,16 +379,13 @@
     document.title = `${main.querySelector("h1").textContent.replace(/\s+/g, " ")} | SSAFY 17기 사전학습`;
   }
 
-  function go(next, scroll = 0) {
+  function go(next, scroll = 0, replace = false) {
     screen = next;
-    if (!preview)
-      history.replaceState(
-        null,
-        "",
-        location.pathname +
-          (next === "home" ? "#intro" : next === "exam" ? "#exam" : ""),
-      );
-
+    if (!preview) {
+      const hash = "#" + (next === "home" ? "intro" : next);
+      const mode = replace || location.hash === hash ? "replaceState" : "pushState";
+      history[mode]({draft, editing: !!choice && ["type","track"].includes(next)}, "", hash);
+    }
     render();
     main.querySelector("h1").focus({ preventScroll: true });
     window.scrollTo(0, scroll);
@@ -401,19 +400,29 @@
       !sourceType(draft.type)?.tracks.includes(draft.track)
     )
       delete draft.track;
+    if (!preview) history.replaceState({...history.state,draft}, "", location.href);
     document.querySelector("#next").disabled = false;
   });
 
   main.addEventListener("submit", async (event) => {
     if (event.target.id !== "selection-form") return;
     event.preventDefault();
+    if (saving) return;
     if (screen === "type" && sourceType(draft.type)) go("track");
     else if (screen === "track" && validChoice(draft)) {
-      if (!preview) await api("/learn", { kind: "선택", ...draft });
-      choice = { ...draft };
-      openSteps.clear();
-      savedScroll = 0;
-      go("roadmap");
+      const selected = {...draft};
+      saving = true;
+      event.target.querySelectorAll("button,input").forEach(el => el.disabled = true);
+      try {
+        if (!preview) await api("/learn", { kind: "선택", ...selected });
+        choice = selected;
+        openSteps.clear();
+        savedScroll = 0;
+        if (screen === "track") go("roadmap", 0, true);
+      } finally {
+        saving = false;
+        event.target.querySelectorAll("button,input").forEach(el => el.disabled = false);
+      }
     }
   });
 
@@ -431,26 +440,14 @@
   document.addEventListener("click", async (event) => {
     const control = event.target.closest("button[data-action]");
     if (!control) return;
-    if (
-      (control.classList.contains("begin17") || control.dataset.action === "roadmap") &&
-      !preview &&
-      !stored.guideStarted
-    ) {
-      control.disabled = true;
-      try {
-        await api("/guide-start", {});
-        stored.guideStarted = true;
-      } finally {
-        control.disabled = false;
-      }
-    }
+    if (saving) return;
     switch (control.dataset.action) {
       case "roadmap":
         draft = { ...choice };
         go(choice ? "roadmap" : "type");
         break;
-      case "exam":
-        go("exam");
+      case "math":
+        go("math");
         break;
       case "home":
         go("home");
@@ -479,20 +476,23 @@
     }
   });
 
-  if (location.hash === "#roadmap") {
-    if (!preview && !stored.guideStarted) {
-      await api("/guide-start", {});
-      stored.guideStarted = true;
-    }
-    go(choice ? "roadmap" : "type");
-  } else if (location.hash === "#exam") {
-    go("exam");
-  } else if (location.hash === "#intro") {
-    go("home");
-  } else if (location.hash === "#start") {
-    go(stored.guideStarted ? (choice ? "roadmap" : "type") : "home");
-  } else {
-    render();
+  let saving = false;
+  function restore() {
+    const route = location.hash.slice(1);
+    const state = history.state;
+    draft = { ...(state?.draft || choice) };
+    let next = choice ? "roadmap" : "type";
+    if (route === "intro" || route === "exam") next = "home";
+    if (route === "math") next = "math";
+    if (route === "complete" && allComplete()) next = "complete";
+    if ((!choice || state?.editing) && route === "type") next = "type";
+    if ((!choice || state?.editing) && route === "track" && sourceType(draft.type)) next = "track";
+    go(next, 0, true);
+  }
+  if (preview) render();
+  else {
+    restore();
+    window.addEventListener("popstate", restore);
   }
   main.addEventListener("click", async (e) => {
     const a = e.target.closest("[data-link]");
@@ -509,7 +509,10 @@
       b.innerHTML = markLabel(on);
       b.title = on ? "완료 취소" : "학습 완료";
       b.setAttribute("aria-pressed", on);
-      if (screen === "roadmap") updateProgress();
+      if (screen === "roadmap") {
+        if (b.isConnected) updateProgress();
+        else render();
+      }
     } finally {
       b.disabled = false;
     }

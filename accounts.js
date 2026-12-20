@@ -64,6 +64,7 @@ async function initialize(db, folder) {
       "insert into students(id,pw,profile) select id,pw,jsonb_build_object('state','최초','active',false,'marks',jsonb_build_array(),'done',jsonb_build_array()) from json_to_recordset($1::json) as t(id text,pw text)",
       [JSON.stringify(accounts)],
     );
+    await tx.query("insert into initial_credentials(id,encoded) select id,pw from students");
     await tx.query("insert into audit(actor,action,target) values ($1,$2,$3)", [
       id,
       "발급 파일 최초 등록",

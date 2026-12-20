@@ -85,12 +85,18 @@ async function create(dir = "memory://", demo = true, issued = null) {
     (await tx.query(sql, args)).rows;
   if (!hosted)
     await db.exec(`create table if not exists students(id text primary key,pw text not null,profile jsonb not null default '{"state":"최초","done":[],"marks":[],"active":false}');
+create table if not exists initial_credentials(id text primary key references students(id) on delete cascade, encoded text not null);
 create table if not exists events(n bigserial primary key,id text,kind text,item text,typ text,track text,ts timestamptz default clock_timestamp());
 create index if not exists ev on events(id,n desc);
 create table if not exists login_sessions(token text primary key,id text not null,admin boolean not null,started bigint not null,touched bigint not null);
 create index if not exists login_user on login_sessions(id);
 create table if not exists login_limits(k text primary key,tries int not null,until_ms bigint not null);
 create table if not exists audit(n bigserial primary key,actor text,action text,target text,ts timestamptz default clock_timestamp());`);
+  // Only an unchanged, issued credential can be archived without an original import.
+  async function preserveInitial(tx, u) {
+    if (u.state === "최초" && !u.changed && !u.reset)
+      await tx.query("insert into initial_credentials(id,encoded) values($1,$2) on conflict(id) do nothing", [u.id,u.pw]);
+  }
   const get = async (id, tx) => {
     const r = (
       await rows("select * from students where id=$1 for update", [id], tx)
@@ -150,9 +156,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   const allowed = (u) =>
     u?.active &&
     (demo || period(Date.now())) &&
-    (u.state === "최초" ||
-      u.state === "변경" ||
-      Date.parse(u.until) > Date.now());
+    ["최초","변경","복원"].includes(u.state);
   const file = (res, name, buffer) =>
     res
       .attachment(
@@ -171,7 +175,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
       strictTransportSecurity: false,
     }),
-    (q,r,next) => express.json({limit:q.path === "/manage/archive-issuance" ? "300kb" : "16kb"})(q,r,next),
+    express.json({ limit: "16kb" }),
   );
   app.use(async (req, res, next) => {
     res.set("Cache-Control", "no-store");
@@ -307,7 +311,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     if (!(await argon.verify(candidate, pw)) || (!isAdmin && !attempts.pw))
       deny("credentials");
 
-    let needsPassword = false;
+
     await db.transaction(async (tx) => {
       // Revalidate under lock so a concurrent password reset cannot issue a stale session.
       if (isAdmin) {
@@ -320,7 +324,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         if (!demo && !period(Date.now())) deny("period");
         if (!allowed(u)) deny("expired");
         u.last = stamp();
-        needsPassword = u.state !== "변경";
+
         u.first ||= u.last;
         await put(u, tx);
       }
@@ -352,10 +356,11 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       secure: hosted,
     }).json({
       admin: isAdmin,
-      needsPassword,
+      needsPassword: false,
     });
   });
   app.use((q, r, next) => {
+    if (!q.s && q.method === "GET" && q.get("sec-fetch-mode") === "navigate") return r.redirect("/");
     check(q.s, 401);
     next();
   });
@@ -413,26 +418,6 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     if (local && q.path === "/issue") check(false, 409);
     check(q.s.admin, 403);
     next();
-  });
-  // Temporary, admin-only, pinned, additive backfill of the original issued hash set.
-  app.post("/manage/archive-issuance", limit, async (q,r) => {
-    check(local && q.s.admin && typeof q.body.pw === "string",403);
-    check(await argon.verify(await adminHash(), q.body.pw),403);
-    const batch = JSON.stringify(q.body.batch);
-    check(digest(batch) === "781559a73dedd8bf9daf44949e54a96cb262ea56310870c14c42006084a0baa1",403);
-    const total = await db.transaction(async tx=>{
-      check(await validSession(q, tx),401);
-      await tx.query("create table if not exists initial_credentials(id text primary key references students(id) on delete cascade,encoded text not null)");
-      await tx.query(`insert into initial_credentials(id,encoded)
-        select s.id,t.pw from students s join json_to_recordset($1::json) as t(id text,pw text) on t.id=s.id
-        on conflict(id) do nothing`,[batch]);
-      const [result] = await rows(`select count(*)::int n from initial_credentials a
-        join json_to_recordset($1::json) as t(id text,pw text) on t.id=a.id and a.encoded=t.pw`,[batch],tx);
-      check(result.n===2000,409);
-      await audit("최초 발급 해시 보관",String(result.n),tx);
-      return result.n;
-    });
-    r.json({total});
   });
   let busy = false;
   app.use(
@@ -493,6 +478,10 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
             "insert into students(id,pw,profile) select id,pw,jsonb_build_object('state','최초','active',false,'marks',jsonb_build_array(),'done',jsonb_build_array()) from json_to_recordset($1::json) as t(id text,pw text)",
             [JSON.stringify(batch.accounts)],
           );
+        await tx.query(
+          "insert into initial_credentials(id,encoded) select id,pw from json_to_recordset($1::json) as t(id text,pw text) on conflict(id) do update set encoded=excluded.encoded",
+          [JSON.stringify(batch.accounts)],
+        );
         await audit("최초 발급 엑셀 생성", "2000", tx);
       });
       r.once("finish", () =>
@@ -540,10 +529,13 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
           u.activated = stamp();
         } else if (action === "초기화") {
           check(u.active);
-          u.pw = await hash(id);
+          await preserveInitial(tx, u);
+          const [original] = await rows("select encoded from initial_credentials where id=$1",[id],tx);
+          check(original, 422);
+          u.pw = original.encoded;
           u.reset = stamp();
-          u.state = "재설정";
-          u.until = new Date(Date.now() + 86400000).toISOString();
+          u.state = "복원";
+          delete u.until;
         } else {
           u.active = false;
           u.stopped = action === "중지";
@@ -577,45 +569,26 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     const { next } = q.body;
     await validateChange(q.body, q.s.id, q.user.pw);
     const updated = await hash(next);
-    const fresh = await db.transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       const u = await get(q.s.id, tx);
       check(allowed(u) && u.pw === q.user.pw && (await validSession(q, tx)), 403);
+      await preserveInitial(tx,u);
       u.pw = updated;
-      const first = u.state === "최초";
+
       u.state = "변경";
       u.changed = stamp();
       u.initial ||= u.changed;
       delete u.until;
       await put(u, tx);
       await invalidate(q.s.id, tx);
-      if (!first) return null;
-      const token = randomBytes(32).toString("hex");
-      await tx.query("insert into login_sessions values($1,$2,false,$3,$3)", [
-        digest(token),
-        q.s.id,
-        Date.now(),
-      ]);
-      return token;
     });
-    if (fresh)
-      return r
-        .cookie("sid", fresh, {
-          sameSite: "strict",
-          httpOnly: true,
-          secure: hosted,
-        })
-        .json({ firstLogin: true });
     r.clearCookie("sid").json({});
-  });
-  app.use((q, r, next) => {
-    check(q.user.state === "변경", 403);
-    next();
   });
   app.post("/guide-start", async (q, r) => {
     await db.transaction(async (tx) => {
       const u = await get(q.s.id, tx);
       check(
-        allowed(u) && u.state === "변경" && (await validSession(q, tx)),
+        allowed(u) && (await validSession(q, tx)),
         403,
       );
       u.guideStarted = true;
@@ -641,7 +614,7 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     await db.transaction(async (tx) => {
       const u = await get(q.s.id, tx);
       check(
-        (await validSession(q, tx)) && allowed(u) && u.state === "변경",
+        (await validSession(q, tx)) && allowed(u),
         403,
       );
       if (kind === "선택") {
