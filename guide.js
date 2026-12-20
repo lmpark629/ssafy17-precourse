@@ -33,9 +33,10 @@ function prep17() {
         <p>사전학습 기간 동안 학습 내용과 관련하여 소통할 수 있는 공간으로, Q&amp;A 게시판을 운영합니다.</p>
         <ol><li><h4>SW Expert Academy 회원가입</h4>
           <a class="button primary small" target="_blank" rel="noopener noreferrer" href="https://swexpertacademy.com/">SWEA 바로가기 ↗</a>
+          <div class="nickname-guide">
           <dl class="nickname-format">
-            <dt>닉네임 양식</dt><dd>이름_SSAFY학번</dd>
-            <dt>예시</dt><dd>김싸피_1712345</dd>
+            <div><dt><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="5"/><path d="M2 22q0-7 10-7t10 7"/></svg>닉네임 양식</dt><dd>이름_SSAFY학번</dd></div>
+            <div><dt><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>예시</dt><dd>김싸피_1712345</dd></div>
           </dl>
           <div class="nickname-method">
             <strong>닉네임 변경 방법</strong>
@@ -47,7 +48,7 @@ function prep17() {
               <li>닉네임 수정</li>
             </ol>
           </div>
-          <p>※ SSAFY 학번은 이전에 수신한 입과 안내 문자메시지에서 확인할 수 있습니다.</p></li>
+          <p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.5"/></svg>SSAFY 학번은 이전에 수신한 입과 안내 문자메시지에서 확인할 수 있습니다.</p></div></li>
         <li><h4>Solving Club 가입 신청</h4>
           <p>상단 TALK 메뉴 → Solving Club → ‘SSAFY 17기 사전학습’ 검색 → 좌측 ‘Club 가입하기’ 클릭</p></li>
         <li><h4>Club 가입 승인</h4>
