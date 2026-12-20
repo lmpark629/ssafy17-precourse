@@ -28,11 +28,11 @@ function prep17() {
         <img class="character" src="assets/welcome.png" alt="반갑게 손을 흔드는 쌓피">
       </div>
       <details data-step="prepare"><summary>SWEA 가입 방법 보기 <span aria-hidden="true"></span></summary>
-      <div class="instructions17">
+      <div class="instructions17 swea-guide">
         <h3>Solving Club이란?</h3>
         <p>사전학습 기간 동안 학습 내용과 관련하여 소통할 수 있는 공간으로, Q&amp;A 게시판을 운영합니다.</p>
-        <ol><li><h4>SW Expert Academy 회원가입</h4>
-          <a class="button primary small" target="_blank" rel="noopener noreferrer" href="https://swexpertacademy.com/">SWEA 바로가기 ↗</a>
+        <ol><li><div class="swea-signup"><h4>SW Expert Academy 회원가입</h4>
+          <a class="button primary small" target="_blank" rel="noopener noreferrer" href="https://swexpertacademy.com/">SWEA 바로가기 ↗</a></div>
           <div class="nickname-guide">
           <dl class="nickname-format">
             <div><dt><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="5"/><path d="M2 22q0-7 10-7t10 7"/></svg>닉네임 양식</dt><dd>이름_SSAFY학번</dd></div>
@@ -50,7 +50,7 @@ function prep17() {
           </div>
           <p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.5"/></svg>SSAFY 학번은 이전에 수신한 입과 안내 문자메시지에서 확인할 수 있습니다.</p></div></li>
         <li><h4>Solving Club 가입 신청</h4>
-          <p>상단 TALK 메뉴 → Solving Club → ‘SSAFY 17기 사전학습’ 검색 → 좌측 ‘Club 가입하기’ 클릭</p></li>
+          <p>상단 &lt;TALK&gt; 메뉴 → &lt;Solving Club&gt; → &lt;SSAFY 17기 사전학습&gt; 검색 → 좌측 &lt;Club 가입하기&gt; 클릭</p></li>
         <li><h4>Club 가입 승인</h4>
           <p>가입 신청은 평일 오전·오후에 순차적으로 확인하여 승인할 예정입니다.</p>
           <p>가입 승인이 되지 않는 경우, 닉네임을 안내된 양식에 맞게 작성했는지 확인해 주시기 바랍니다.</p></li>
