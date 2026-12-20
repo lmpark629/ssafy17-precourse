@@ -1909,6 +1909,10 @@ progress::-moz-progress-bar {
   margin-top: 12px;
   color: #495568;
 }
+[data-step="algorithms"] .subject-resources > .scope-note {
+  /* Optical alignment with the rounded resource box. */
+  padding-inline-start: 4px;
+}
 .scope-alert {
   padding: 11px 14px;
   border-radius: 10px;
