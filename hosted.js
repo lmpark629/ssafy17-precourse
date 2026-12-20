@@ -1,6 +1,6 @@
 const { Pool } = require("pg");
 function postgres() {
-  const url = new URL(process.env.DATABASE_URL || process.env.POSTGRES_URL);
+  const { url } = require("./db-route").route(process.env);
   if (!["postgresql:", "postgres:"].includes(url.protocol))
     throw Error("PostgreSQL URL required");
   for (const param of ["sslmode", "ssl", "sslcert", "sslkey", "sslrootcert"])

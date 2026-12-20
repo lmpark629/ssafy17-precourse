@@ -189,18 +189,32 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
           req.get("X-Study") === "1",
         403,
       );
+    // These exact public GET paths never use the session.
+    if (req.method === "GET" && (req.path.startsWith("/assets/") ||
+      ["/", "/admin", "/index.html", "/styles.css", "/client.js", "/panel.js", "/auth-info"].includes(req.path)))
+      return next();
     const k = req.headers.cookie?.match(
       /(?:^|; *)sid=([a-f0-9]{64})(?:;|$)/,
     )?.[1];
     if (k) {
-      const s = (
-        await rows(
-          "update login_sessions set touched=$2 where token=$1 and $2-touched < case when admin then 900000 else 3600000 end and $2-started < case when admin then 28800000 else 43200000 end returning id,admin",
-          [digest(k), Date.now()],
-        )
-      )[0];
-      if (s) {
-        req.s = s;
+      // Authenticate and read the current profile in one snapshot. Never cache authorization.
+      const [session] = await rows(
+        `with live as (
+           select token,id,admin,touched from login_sessions
+           where token=$1 and $2-touched < case when admin then 900000 else 3600000 end
+             and $2-started < case when admin then 28800000 else 43200000 end
+         ), touch as (
+           update login_sessions set touched=$2 where token=$1 and touched <= $2-60000
+             and exists(select 1 from live)
+         )
+         select l.id,l.admin,s.profile,case when $3 then s.pw end as pw
+           from live l left join students s on not l.admin and s.id=l.id`,
+        [digest(k), Date.now(), /^\/password\/?$/i.test(req.path)],
+      );
+      if (session) {
+        req.s = { id: session.id, admin: session.admin };
+        if (session.profile)
+          req.user = { ...session.profile, id: session.id, pw: session.pw };
         req.token = k;
       }
     }
@@ -222,11 +236,37 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
       open: demo || period(Date.now()),
     }),
   );
-  const loginLimit = require("express-rate-limit").rateLimit({
-    windowMs: 600000,
-    limit: 50,
-    skipSuccessfulRequests: true,
+  // Count completed failures only. Requests waiting for Argon2 are not failures.
+  // The persistent per-IP + account limiter below still bounds concurrent attempts.
+  const { ipKeyGenerator } = require("express-rate-limit");
+  const failures = new Map();
+  let nextSweep = 0;
+  function loginLimit(q, r, next) {
+    const now = Date.now();
+    if (now >= nextSweep) {
+      for (const [ip, entry] of failures)
+        if (entry.until <= now) failures.delete(ip);
+      nextSweep = now + 60000;
+    }
+    const ip = ipKeyGenerator(q.ip);
+    const entry = failures.get(ip);
+    if (entry?.until > now && entry.count >= 50) {
+      const retryAfter = Math.ceil((entry.until - now) / 1000);
+      return r.set("Retry-After", String(retryAfter)).status(429).json({error:true,retryAfter});
+    }
+    r.once("finish", () => {
+      if (![400,401,403,429].includes(r.statusCode)) return;
+      const previous = failures.get(ip);
+      if (previous?.until > Date.now()) previous.count++;
+      else failures.set(ip, { count: 1, until: Date.now() + 600000 });
+    });
+    next();
+  }
+  const passwordLimit = require("express-rate-limit").rateLimit({
+    windowMs: 600000, limit: 10, skipSuccessfulRequests: true,
+    keyGenerator: q => q.s.id,
   });
+  let cleanupAt = 0;
   const deny = (reason) => {
     throw Object.assign(new Error(), { status: 401, reason });
   };
@@ -243,12 +283,16 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
     const k = randomBytes(32).toString("hex"),
       now = Date.now();
     const bucket = digest(q.ip + "|" + id);
-    const attempts = (
-      await rows(
-        "insert into login_limits values($1,1,$2) on conflict(k) do update set tries=case when login_limits.until_ms<=$3 then 1 else login_limits.tries+1 end, until_ms=case when login_limits.until_ms<=$3 then $2 else login_limits.until_ms end returning tries,until_ms",
-        [bucket, now + 600000, now],
-      )
-    )[0];
+    const [attempts] = await rows(
+      `with attempt as (
+         insert into login_limits values($1,1,$2)
+         on conflict(k) do update set
+           tries=case when login_limits.until_ms<=$3 then 1 else login_limits.tries+1 end,
+           until_ms=case when login_limits.until_ms<=$3 then $2 else login_limits.until_ms end
+         returning tries,until_ms
+       ) select attempt.*,s.pw from attempt left join students s on s.id=$4`,
+      [bucket, now + 600000, now, isAdmin ? null : id],
+    );
     if (attempts.tries > 10) {
       const seconds = Math.max(
         1,
@@ -259,40 +303,49 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
         .status(429)
         .json({ error: true, retryAfter: seconds });
     }
+    const candidate = attempts.pw || (await adminHash());
+    if (!(await argon.verify(candidate, pw)) || (!isAdmin && !attempts.pw))
+      deny("credentials");
+
     let needsPassword = false;
     await db.transaction(async (tx) => {
-      const u = isAdmin ? null : await get(id, tx);
-      const good = await argon.verify(
-        u?.pw || (await adminHash(tx, isAdmin)),
-        pw,
-      );
-      if (!good || (!isAdmin && !u)) deny("credentials");
+      // Revalidate under lock so a concurrent password reset cannot issue a stale session.
       if (isAdmin) {
+        if ((await adminHash(tx, true)) !== candidate) deny("credentials");
         await audit("로그인", "", tx);
       } else {
+        const u = await get(id, tx);
+        if (!u || u.pw !== candidate) deny("credentials");
         if (!u.active) deny("inactive");
-        if (!demo && !period(now)) deny("period");
+        if (!demo && !period(Date.now())) deny("period");
         if (!allowed(u)) deny("expired");
         u.last = stamp();
         needsPassword = u.state !== "변경";
         u.first ||= u.last;
         await put(u, tx);
       }
+      const issuedAt = Date.now();
       await tx.query(
-        "delete from login_sessions where token=$1 or touched<$2",
-        [digest(q.token), now - 3600000],
+        `with old as (delete from login_sessions where token=$1),
+              cleared as (delete from login_limits where k=$2)
+         insert into login_sessions values($3,$4,$5,$6,$6)`,
+        [digest(q.token), bucket, digest(k), id, isAdmin, issuedAt],
       );
-      await tx.query("delete from login_limits where k=$1 or until_ms<$2", [
-        bucket,
-        now,
-      ]);
-      await tx.query("insert into login_sessions values($1,$2,$3,$4,$4)", [
-        digest(k),
-        id,
-        isAdmin,
-        now,
-      ]);
     });
+    // Only expired rows, bounded per worker. Cleanup cannot fail a committed login.
+    if (Date.now() >= cleanupAt) {
+      const time = Date.now();
+      cleanupAt = time + 60000;
+      await db.query(
+        `with expired as (
+          delete from login_sessions where token in (
+            select token from login_sessions where touched < $1 limit 250 for update skip locked
+          )
+        ) delete from login_limits where k in (
+          select k from login_limits where until_ms < $2 limit 250 for update skip locked
+        )`, [time - 3600000, time],
+      ).catch(e => console.error("Session maintenance", e.code));
+    }
     r.cookie("sid", k, {
       sameSite: "strict",
       httpOnly: true,
@@ -340,10 +393,12 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   app.post("/admin-password", limit, async (q, r) => {
     check(local && q.s.admin, 403);
     const { next } = q.body;
+    const current = await adminHash();
+    await validateChange(q.body, admin, current);
+    const updated = await hash(next);
     await db.transaction(async (tx) => {
       check(await validSession(q, tx), 403);
-      await validateChange(q.body, admin, await adminHash(tx, true));
-      const updated = await hash(next);
+      check((await adminHash(tx, true)) === current, 403);
       await tx.query(
         "update local_admin set pw=$1,must_change=false where id=$2",
         [updated, admin],
@@ -494,18 +549,18 @@ create table if not exists audit(n bigserial primary key,actor text,action text,
   });
   app.use(async (q, r, next) => {
     check(!q.s.admin, 403);
-    q.user = await get(q.s.id);
-    check(allowed(q.user) && (await validSession(q)), 401);
+    check(allowed(q.user), 401);
     next();
   });
   app.get("/me", (q, r) => r.json({ ...safe(q.user), demo }));
-  app.post("/password", limit, async (q, r) => {
+  app.post("/password", passwordLimit, async (q, r) => {
     const { next } = q.body;
+    await validateChange(q.body, q.s.id, q.user.pw);
+    const updated = await hash(next);
     const fresh = await db.transaction(async (tx) => {
       const u = await get(q.s.id, tx);
-      check(allowed(u) && (await validSession(q, tx)), 403);
-      await validateChange(q.body, q.s.id, u.pw);
-      u.pw = await hash(next);
+      check(allowed(u) && u.pw === q.user.pw && (await validSession(q, tx)), 403);
+      u.pw = updated;
       const first = u.state === "최초";
       u.state = "변경";
       u.changed = stamp();

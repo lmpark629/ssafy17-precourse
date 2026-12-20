@@ -3,6 +3,12 @@ const assert = require("node:assert/strict"),
 const { create, period } = require("./server"),
   { hash } = require("./issue");
 async function run() {
+  const {route} = require("./db-route");
+  const fixture = {DATABASE_URL: "postgres://ep-demo.ap-southeast-1.aws.neon.tech/example",
+    PGHOST: "ep-demo-pooler.ap-southeast-1.aws.neon.tech"};
+  assert.equal(route(fixture).pooled, true);
+  assert.equal(route(fixture).region, "ap-southeast-1");
+  assert.equal(route({...fixture, PGHOST:"unrelated.invalid"}).pooled, false);
   const pw = (process.env.ADMIN_PASSWORD = randomBytes(24).toString("hex"));
   process.env.ADMIN_ID = "operator";
   assert(!period(Date.parse("2026-12-18T14:59:59Z")));
@@ -45,7 +51,11 @@ async function run() {
     [await hash(initial)],
   );
   await user("/main.html", null, 401);
+  await db.query("insert into login_limits values ('expired',1,0)");
+  await db.query("insert into login_sessions values ('expired','unused',false,0,0)");
   await admin("/login", { id: "operator", pw });
+  for (const [table,key] of [["login_limits","k"],["login_sessions","token"]])
+    assert.equal((await db.query(`select * from ${table} where ${key}='expired'`)).rows.length,0);
   const change = (action) =>
     admin("/manage/change", { action, ids: [id], pw, verified: true });
   await admin("/manage/change", { action: "활성", ids: [id] }, 409);
@@ -75,6 +85,14 @@ async function run() {
     true,
   );
   await oldSession("/me", null, 401);
+  const touched = async () => Number((await db.query(
+    "select touched from login_sessions where id=$1", [id])).rows[0].touched);
+  const firstTouch = await touched();
+  assert.equal((await user("/me")).pw, undefined);
+  assert.equal(await touched(), firstTouch);
+  await db.query("update login_sessions set touched=touched-61000 where id=$1",[id]);
+  await user("/me");
+  assert((await touched()) >= firstTouch);
   await user("/main.html");
   await user("/guide.js");
   await user("/guide-start", {});
@@ -124,7 +142,24 @@ async function run() {
   await book.xlsx.load(await admin("/manage/report", { download: true, pw }));
   assert.equal(book.worksheets.length, 6);
   assert.equal(book.worksheets[1].rowCount, 2001);
-  await change("초기화");
+  // Reset while a verified sign-in is about to commit. No stale session may survive.
+  const argon = require("argon2");
+  const verify = argon.verify;
+  let reset = false;
+  argon.verify = async (encoded, supplied) => {
+    const ok = await verify(encoded, supplied);
+    if (ok && supplied === next && !reset) {
+      reset = true;
+      await change("초기화");
+    }
+    return ok;
+  };
+  try {
+    await client()("/login", {id, pw:next}, 401);
+    assert(reset);
+  } finally {
+    argon.verify = verify;
+  }
   await user("/me", null, 401);
   await user("/login", { id, pw: id });
   await user("/history", {}, 403);
