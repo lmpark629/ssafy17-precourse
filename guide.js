@@ -50,7 +50,16 @@ function prep17() {
           </div>
           <p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.5"/></svg>SSAFY 학번은 이전에 수신한 입과 안내 문자메시지에서 확인할 수 있습니다.</p></div></li>
         <li><h4>Solving Club 가입 신청</h4>
-          <p>상단 &lt;TALK&gt; 메뉴 → &lt;Solving Club&gt; → &lt;SSAFY 17기 사전학습&gt; 검색 → 좌측 &lt;Club 가입하기&gt; 클릭</p></li>
+          <div class="nickname-guide">
+            <div class="nickname-method">
+              <ol aria-label="Solving Club 가입 신청 순서">
+                <li>상단 &lt;TALK&gt; 메뉴</li>
+                <li>&lt;Solving Club&gt;</li>
+                <li>&lt;SSAFY 17기 사전학습&gt; 검색</li>
+                <li>좌측 &lt;Club 가입하기&gt; 클릭</li>
+              </ol>
+            </div>
+          </div></li>
         <li><h4>Club 가입 승인</h4>
           <p>가입 신청은 평일 오전·오후에 순차적으로 확인하여 승인할 예정입니다.</p>
           <p>가입 승인이 되지 않는 경우, 닉네임을 안내된 양식에 맞게 작성했는지 확인해 주시기 바랍니다.</p></li>
