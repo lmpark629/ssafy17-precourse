@@ -35,7 +35,7 @@ function prep17() {
           <a class="button primary small" target="_blank" rel="noopener noreferrer" href="https://swexpertacademy.com/">SWEA 바로가기 ↗</a></div>
           <div class="nickname-guide">
           <dl class="nickname-format">
-            <div><dt><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="5"/><path d="M2 22q0-7 10-7t10 7"/></svg>닉네임 양식</dt><dd>이름_SSAFY학번</dd></div>
+            <div><dt><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="5"/><path d="M2 22q0-7 10-7t10 7"/></svg>닉네임 양식</dt><dd>이름_SSAFY 학번</dd></div>
             <div><dt><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>예시</dt><dd>김싸피_1712345</dd></div>
           </dl>
           <div class="nickname-method">
