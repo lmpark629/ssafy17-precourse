@@ -2278,8 +2278,15 @@ a.resource:hover {
 }
 
 .garden { container-type:inline-size; font-size:15px; line-height:1.6 }
-.garden-method,.garden h5 { display:flex; align-items:center; gap:9px; font-size:18px; font-weight:800 }
-.garden h4 { margin:10px 0 16px; padding-left:12px; border-left:6px solid var(--primary); font-size:21px }
+.garden h5 { display:flex; align-items:center; gap:9px; font-size:18px; font-weight:800 }
+.garden .garden-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:var(--primary); padding:8px 16px; margin-bottom:14px; border:0; border-radius:14px;
+}
+.garden-heading .mark { flex:none; min-width:120px }
+.garden-heading .mark[aria-pressed="false"] { background:white }
+.garden h4 { margin:0; font-size:clamp(18px,1.65vw,20px); font-weight:750; line-height:1.4 }
+.garden-left > section:last-child { flex:1 }
 .garden h4 small { color:#525d70; font-size:15px; font-weight:500; display:inline-block }
 .garden-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px }
 .garden-left,.garden aside { display:flex; flex-direction:column; gap:14px }
@@ -2306,8 +2313,6 @@ a.resource:hover {
   width:21px; height:21px; flex:none; margin-top:1px; color:var(--text); stroke-width:1.65;
 }
 .garden-extra { display:flex; gap:10px; align-items:center; background:var(--card-pane); border-radius:10px; padding:10px; font-size:14px }
-.garden .learning-unit { margin-top:10px; font-weight:700; padding:6px 0; border:0 }
-.garden aside .learning-unit { margin:0; padding:8px }
 .garden h6 { font-size:17px; margin-bottom:10px }
 .garden-count b { font-size:17px }
 .garden aside strong { background:var(--light) }
@@ -2321,5 +2326,7 @@ a.resource:hover {
   .garden h5,.garden h6 { font-size:16px }
   .garden-files > *,.garden-count span { padding:6px 3px; font-size:13px }
   .garden-count b { font-size:16px }
-  .garden .learning-unit { display:flex; flex-wrap:wrap; justify-content:space-between }
+  .garden .garden-heading { padding:10px; flex-wrap:wrap }
+  .garden-heading .mark { margin-left:auto }
+  .garden h4 small { font-size:13px }
 }

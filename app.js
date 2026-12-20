@@ -245,8 +245,10 @@
     const target = item.targetScreenUrl;
     const icons = ["pencil", "code", "file", "browser", "database", "sparkles"];
     return `<section class="garden">
-      <div class="garden-method">${glyph("book")} 학습 방법</div>
-      <h4>${html(item.title)} <small>My AI Study Garden</small></h4>
+      <div class="learning-unit garden-heading">
+        <h4>${html(item.title)} <small>My AI Study Garden</small></h4>
+        ${markButton(club)}
+      </div>
       <div class="garden-grid">
         <div class="garden-left">
           <section>
@@ -277,7 +279,6 @@
           </section>
           <p>캡처와 실습 후기를 사전학습 Solving Club 게시판에 올려 주세요.</p>
           ${resource({...club,label:"사전학습 Solving Club에 제출하기"},stage)}
-          <div class="learning-unit">제출 확인 ${markButton(club)}</div>
         </aside>
       </div>
     </section>`;
