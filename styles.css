@@ -2099,8 +2099,6 @@ a.resource:hover {
 .instructions17 :is(h2,h3,h4) { font-size:20px; margin:0; line-height:1.55 }
 .instructions17 :is(p,.button) { margin:10px 0 0 }
 .instructions17 .button { max-width:100%; white-space:normal; text-align:center; text-decoration:none }
-.math17 { max-width:920px; margin:32px auto 60px }
-.math17 .intro17 .character { width:clamp(88px,14vw,146px); height:auto }
 .brand .brand-name { color:#15171b; font-size:clamp(17px,2.2vw,22px) }
 .brand .ssafy-logo { flex:none; width:clamp(50px, 6vw, 64px); height:auto; display:block }
 @media(max-width:1000px){
@@ -2258,4 +2256,23 @@ a.resource:hover {
 @container (max-width:480px) {
   .trend-topic .learning-unit { grid-template-columns:minmax(0,1fr); gap:4px }
   .trend-topic .mark { width:116px; justify-self:end }
+}
+
+.math-actions,.ai-services {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+}
+.ai-services { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; container-type:inline-size }
+.math-actions > *, .ai-services a {
+  display:flex; align-items:center; justify-content:center; gap:5px; text-align:center;
+  padding:8px 3px; min-height:44px; background:white; color:var(--text);
+  border:1px solid var(--card-line,var(--line)); border-radius:10px;
+  font-size:15px; font-weight:700; text-decoration:none;
+}
+.math-actions span { color:#667085; font-weight:500 }
+.math-actions a:hover,.ai-services a:hover { text-decoration:underline; border-color:var(--primary) }
+.math-actions svg,.ai-services svg { width:15px; height:15px; color:#986100; flex:none }
+@container (max-width:480px) { .math-actions { grid-template-columns:1fr } }
+@container (max-width:315px) {
+  .ai-services a { font-size:13px; padding-inline:0 }
+  .ai-services svg { display:none }
 }

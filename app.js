@@ -93,7 +93,7 @@
   function requiredKeys(stage) {
     return stageItems(stage)
       .filter(item => item.kind === "required")
-      .flatMap(item => item.links.length ? item.links.map(link => link.key) : item.unitKey ? [item.unitKey] : []);
+      .flatMap(item => item.links.length ? item.links.filter(link => !link.linkOnly).map(link => link.key) : item.unitKey ? [item.unitKey] : []);
   }
   function allComplete() {
     const keys = choice ? stages().flatMap(requiredKeys) : [];
@@ -243,7 +243,7 @@
     for (const line of item.lines) {
       if (line.startsWith("SW Expert Academy에서") || line.startsWith("문제를 풀어보고,")) { routes.push(line); continue; }
       if (
-        /^(필수 콘텐츠가 어렵다면|복습이 필요하면|후기에는)/.test(
+        /^(필수 콘텐츠가 어렵다면|복습이 필요하면|※ 후기에는)/.test(
           line,
         )
       )
@@ -256,14 +256,16 @@
           ", ",
         ) || title,
       );
+    const services = item.links.filter(link => link.linkOnly);
     const units = item.links.length
-      ? item.links
+      ? item.links.filter(link => !link.linkOnly)
       : item.unitKey
         ? [
             {
               key: item.unitKey,
               label: title,
-              local: item.unitKey === "unit-ai-garden" ? "code" : "book",
+              url: item.url,
+              local: item.url ? null : item.unitKey === "unit-ai-garden" ? "code" : "book",
             },
           ]
         : [];
@@ -271,16 +273,30 @@
       <h4>${html(title)}</h4>
       <div class="subject-body">
         <div class="subject-scope">
-          <h5>${glyph("range")}학습 범위</h5>
+          <h5>${glyph("range")}${item.part === "practice" ? "학습 방법" : "학습 범위"}</h5>
           <ul>${scope.map((line) => `<li>${html(line)}</li>`).join("")}</ul>
           ${notes.map((note) => `<p class="scope-note">${html(note)}</p>`).join("")}
           ${item.notice ? `<p class="scope-alert">${html(item.notice)}</p>` : ""}
         </div>
         <div class="subject-resources">
           <h5>${glyph("book")}학습자료</h5>
+          ${services.length ? `<div class="ai-services">${services.map(link =>
+            `<a href="${html(link.url)}" target="_blank" rel="noopener noreferrer">${html(link.label)}${glyph("external")}</a>`
+          ).join("")}</div>` : ""}
           ${units.map((unit) => studyRow(unit, stage)).join("")}
           ${routes.map(line => `<p class="scope-note">${html(line)}</p>`).join("")}
         </div>
+      </div>
+    </section>`;
+  }
+  function mathMethod(item) {
+    const guide = item.guideUrl;
+    return `<section class="algorithm-method math-method">
+      <h3>${glyph("book")}학습 방법</h3>
+      <div class="math-actions">
+        <a href="${html(item.url)}" target="_blank" rel="noopener noreferrer">에듀트리 학습 바로가기 ${glyph("external")}</a>
+        ${guide ? `<a href="${html(guide)}" target="_blank" rel="noopener noreferrer">이용 가이드(PDF) ${glyph("external")}</a>`
+          : '<span>이용 가이드(PDF) · 준비 중</span>'}
       </div>
     </section>`;
   }
@@ -387,7 +403,7 @@
           </div>
           <details data-step="${html(stage.id)}"${openSteps.has(stage.id) ? " open" : ""}>
             <summary>학습 내용과 자료 보기 <span aria-hidden="true"></span></summary>
-            <div class="stage-materials">${stage.id === "algorithms" ? algorithmMethod() : ""}${stage.id === "ai-math" ? math17() : ""}${stageMaterials(stage)}</div>
+            <div class="stage-materials">${stage.id === "algorithms" ? algorithmMethod() : ""}${stage.id === "ai-math" ? mathMethod(stage.common[0]) : ""}${stageMaterials(stage)}</div>
           </details>
         </article>
       </li>`;

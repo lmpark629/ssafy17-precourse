@@ -7,6 +7,8 @@ require("./learning-data");
 const data = window.SSAFY_LEARNING;
 delete global.window;
 const catalog = [];
+// Keep legacy cN positions even for links without a completion control.
+let linkIndex = 0;
 for (const s of data.stages)
   for (const [target, items] of Object.entries({
     common: s.common,
@@ -15,7 +17,8 @@ for (const s of data.stages)
   }))
     for (const item of items)
       for (const link of item.links) {
-        link.key = "c" + catalog.length;
+        link.key = "c" + linkIndex++;
+        if (link.linkOnly) continue;
         catalog.push({
           key: link.key,
           kind: item.kind,

@@ -67,11 +67,3 @@ function prep17() {
       </div></details>
     </article></li>`;
 }
-function math17() {
-  return `<section class="math17"><div class="instructions17"><ol>
-      <li><h2>AI 기초 수학 학습 소개</h2><p>AI 학습에 필요한 기초수학을 코드트리에서 공부해 보세요.</p></li>
-      <li><h2>AI 기초 수학 학습 사이트 바로가기</h2>
-      <a class="button primary" target="_blank" rel="noopener noreferrer" href="https://edu.codetree.ai/ssafy/invite/G2dVbTzzCH1ucIEupiMsLg">AI 기초 수학 학습 바로가기 ↗</a></li>
-      <li><h2>회원가입 및 이용 방법</h2><p>위 초대 링크에 접속하여 사이트에서 안내하는 절차에 따라 회원가입을 진행한 후 학습을 시작해 주세요.</p></li>
-    </ol></div></section>`;
-}

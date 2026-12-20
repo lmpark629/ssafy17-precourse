@@ -353,7 +353,7 @@ window.SSAFY_LEARNING = {
       "parts": [
         { "id": "trend", "title": "AI 트렌드", "description": "AI 기술의 흐름과 변화하는 개발자의 역할을 살펴봐요." },
         { "id": "practice", "title": "생성형 AI 활용", "description": "생성형 AI로 나만의 학습 정원을 만들고 개선해 봐요." },
-        { "id": "math", "title": "AI 기초 수학", "description": "코드트리에서 통계, 함수와 이산수학의 기초를 익혀요." }
+        { "id": "math", "title": "AI 기초 수학", "description": "에듀트리에서 통계, 함수와 이산수학의 기초를 익혀요." }
       ],
       "title": "AI 기초 학습",
       "hours": 5,
@@ -409,19 +409,22 @@ window.SSAFY_LEARNING = {
             "실습 프롬프트의 빈칸을 채운 뒤 선택한 AI에 입력하세요. 생성된 코드를 .html 파일로 저장하고 브라우저에서 열어 보세요.",
             "학습 기록 입력·저장·검색을 직접 테스트하세요. 발견한 불편사항이나 추가하고 싶은 기능 1가지 이상을 AI로 개선해 보세요.",
             "사전학습 Solving Club 게시판에 3일 이상 기록한 화면 캡처 3장 이상과 실습 후기를 제출하세요.",
-            "후기에는 사용 소감, 발견한 불편사항 또는 추가 기능, 개선에 사용한 프롬프트, 개선 결과와 시행착오, 새로 배운 점과 활용 아이디어를 담으세요."
+            "※ 후기에는 사용 소감, 발견한 불편사항 또는 추가 기능, 개선에 사용한 프롬프트, 개선 결과와 시행착오, 새로 배운 점과 활용 아이디어를 담으세요."
           ],
           "links": [
             {
               "label": "ChatGPT",
+              "linkOnly": true,
               "url": "https://chatgpt.com/"
             },
             {
               "label": "Gemini",
+              "linkOnly": true,
               "url": "https://gemini.google.com/?hl=ko"
             },
             {
               "label": "Claude",
+              "linkOnly": true,
               "url": "https://claude.ai/"
             },
             {
@@ -429,7 +432,7 @@ window.SSAFY_LEARNING = {
               "download": "study-garden-prompt.txt"
             },
             {
-              "label": "SW Expert Academy",
+              "label": "Solving Club에 후기 남기기",
               "url": "https://swexpertacademy.com"
             }
           ],
@@ -438,6 +441,8 @@ window.SSAFY_LEARNING = {
         {
           "unitKey": "unit-ai-math", "part": "math",
           "title": "AI 기초 수학",
+          "url": "https://edu.codetree.ai/ssafy/invite/G2dVbTzzCH1ucIEupiMsLg",
+          "guideUrl": "",
           "kind": "required",
           "lines": [
             "[통계] 1. 경우의 수와 확률 기초",
