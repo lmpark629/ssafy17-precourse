@@ -115,7 +115,7 @@ document.addEventListener(
 function studentNav(active) {
   const links = $(".topbar-links");
   const main = !!$("#main");
-  const tabs = [["home","사전학습 소개","intro"],["roadmap","학습 로드맵","roadmap"],["math","AI 기초수학","math"]];
+  const tabs = [["home","사전학습 소개","intro"],["roadmap","학습 로드맵","roadmap"],["exam","분반테스트 안내","exam"]];
   const brand = $(".topbar .brand");
   brand.hidden = false;
   if (!main) brand.onclick = () => location.assign("/main.html#intro");

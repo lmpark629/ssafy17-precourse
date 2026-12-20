@@ -141,7 +141,7 @@
             <span class="option-face">
               <span class="option-marker" aria-hidden="true">✓</span>
               <strong>${html(option.label)}</strong>
-              <small>${html(option.detail)}</small>
+              <small>${html(option.detail)}${option.extra ? `<br>${html(option.extra)}` : ""}</small>
             </span>
           </label>`,
             )
@@ -215,11 +215,17 @@
     return `<div class="learning-unit">${link}<button type="button" class="mark" data-mark="${html(unit.key)}" aria-pressed="${on}" title="${on ? "완료 취소" : "학습 완료"}">${markLabel(on)}</button></div>`;
   }
   function subjectCard(item, stage) {
+    if (stage.id === "algorithms" && item.kind === "reference") {
+      return `<section class="subject-resources algorithm-reference">
+        <h5>${glyph("book")}학습자료</h5>
+        ${item.links.map(link => studyRow(link, stage)).join("")}
+      </section>`;
+    }
     const title = item.title.split(" · ")[0];
     const scope = [],
       notes = [], routes = [];
     for (const line of item.lines) {
-      if (line.startsWith("SW Expert Academy에서")) { routes.push(line); continue; }
+      if (line.startsWith("SW Expert Academy에서") || line.startsWith("문제를 풀어보고,")) { routes.push(line); continue; }
       if (
         /^(필수 콘텐츠가 어렵다면|복습이 필요하면|후기에는)/.test(
           line,
@@ -338,8 +344,13 @@
       <p aria-live="polite"><strong></strong><br><span></span></p>
     </aside>
     <ol class="timeline" aria-label="권장 학습 순서">${prep17()}${active
+      .flatMap((stage, i) => stage.parts ? stage.parts.map((part, j) => ({
+        ...stage, ...part, id: stage.id + "-" + part.id,
+        number: `${i + 1}-${j + 1}`,
+        common: stage.common.filter(item => item.part === part.id),
+      })) : [stage])
       .map((stage, index) => {
-        const number = String(index + 1).padStart(2, "0");
+        const number = stage.number || String(index + 1).padStart(2, "0");
         const topic = stage.byTrack
           ? sourceTrack(choice.track).label
           : stage.byType
@@ -358,7 +369,7 @@
           </div>
           <details data-step="${html(stage.id)}"${openSteps.has(stage.id) ? " open" : ""}>
             <summary>학습 내용과 자료 보기 <span aria-hidden="true"></span></summary>
-            <div class="stage-materials">${stage.id === "algorithms" ? algorithmMethod() : ""}${stageMaterials(stage)}</div>
+            <div class="stage-materials">${stage.id === "algorithms" ? algorithmMethod() : ""}${stage.id === "ai-math" ? math17() : ""}${stageMaterials(stage)}</div>
           </details>
         </article>
       </li>`;
@@ -379,10 +390,10 @@
   }
 
   function render() {
-    guideTab17(["home","math"].includes(screen) ? screen : "roadmap");
+    guideTab17(["home","exam"].includes(screen) ? screen : "roadmap");
     main.innerHTML =
-      screen === "math"
-        ? math17()
+      screen === "exam"
+        ? examGuide(true)
         : screen === "home"
           ? orientation17(choice)
           : screen === "type" || screen === "track"
@@ -461,8 +472,8 @@
         draft = { ...choice };
         go(choice ? "roadmap" : "type");
         break;
-      case "math":
-        go("math");
+      case "exam":
+        go("exam");
         break;
       case "home":
         go("home");
@@ -497,8 +508,9 @@
     const state = history.state;
     draft = { ...(state?.draft || choice) };
     let next = choice ? "roadmap" : "type";
-    if (route === "intro" || route === "exam") next = "home";
-    if (route === "math") next = "math";
+    if (route === "intro") next = "home";
+    if (route === "exam") next = "exam";
+    if (route === "math" && choice) openSteps.add("ai-math");
     if (route === "complete" && allComplete()) next = "complete";
     if ((!choice || state?.editing) && route === "type") next = "type";
     if ((!choice || state?.editing) && route === "track" && sourceType(draft.type)) next = "track";

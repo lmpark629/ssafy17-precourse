@@ -43,6 +43,32 @@
     $("#password").before(toggle);
   }
   const form = $("#password");
+  if (!admin) {
+    for (const input of form.querySelectorAll('input[type="password"]')) {
+      const label = input.parentElement;
+      const name = label.textContent.trim();
+      label.htmlFor = input.id = "password-" + input.name;
+      const field = document.createElement("div");
+      field.className = "password-field";
+      const eye = document.createElement("button");
+      eye.type = "button";
+      eye.className = "panel-eye";
+      eye.innerHTML = `<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/>
+            </svg>`;
+      const reveal = visible => {
+        input.type = visible ? "text" : "password";
+        eye.setAttribute("aria-label", name + (visible ? " 숨기기" : " 보기"));
+        eye.setAttribute("aria-pressed", String(visible));
+      };
+      reveal(false);
+      eye.onclick = () => reveal(input.type === "password");
+      form.addEventListener("reset", () => reveal(false));
+      window.addEventListener("pagehide", () => reveal(false));
+      label.after(field);
+      field.append(input, eye);
+    }
+  }
   const messages = {
     missingCurrent: ["pw", "현재 비밀번호를 입력해 주세요."],
     missingNew: ["next", "새 비밀번호를 입력해 주세요."],
@@ -71,7 +97,7 @@
     if (!values.pw) return notify("missingCurrent");
     if (!values.next) return notify("missingNew");
     if (!values.confirm) return notify("missingConfirm");
-    const submit = form.querySelector("button");
+    const submit = form.querySelector("button:not([type=button])");
     submit.disabled = true;
     try {
       const result = await api(admin ? "/admin-password" : "/password", values);
@@ -108,6 +134,9 @@
     details.innerHTML = "<summary>비밀번호 변경</summary>";
     box.after(details);
     details.append($("#password"));
+    details.addEventListener("toggle", () => {
+      if (!details.open) form.querySelectorAll('.panel-eye[aria-pressed="true"]').forEach(button => button.click());
+    });
 
     return;
   }

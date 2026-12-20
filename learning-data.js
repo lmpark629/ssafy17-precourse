@@ -14,6 +14,7 @@ window.SSAFY_LEARNING = {
       "id": "other",
       "label": "SW비전공",
       "detail": "SW비전공으로 합격했어요",
+      "extra": "마이스터고 출신이에요",
       "tracks": [
         "application",
         "physical"
@@ -279,13 +280,13 @@ window.SSAFY_LEARNING = {
       "byType": {
         "major": [
           {
-            "title": "D2 문제 3개",
+            "title": "[난이도 중] D2 수준 문제",
             "kind": "required",
             "lines": [
               "D2 : 1959. [완전탐색] 두 개의 숫자열",
               "D2 : 1961. [문자열] 숫자 배열 회전",
               "D2 : 12712. [배열 제어] 파리퇴치3",
-              "SW Expert Academy에서 문제 번호와 제목을 확인하고 풀이하세요."
+              "문제를 풀어보고, Solving Club에서 다른 교육생들과 풀이 방법과 나만의 학습 팁을 공유해 보세요!"
             ],
             "links": [
               {
@@ -295,13 +296,13 @@ window.SSAFY_LEARNING = {
             ]
           },
           {
-            "title": "D4 문제 3개",
+            "title": "[난이도 상] D4 수준 문제",
             "kind": "optional",
             "lines": [
               "D4 : 1868. [완전탐색] 파핑파핑 지뢰찾기",
               "D4 : 4193. [DFS, BFS] 수영대회 결승전",
               "D4 : 1486. [백트래킹] 장훈이의 높은 선반",
-              "SW Expert Academy에서 문제 번호와 제목을 확인하고 풀이하세요."
+              "문제를 풀어보고, Solving Club에서 다른 교육생들과 풀이 방법과 나만의 학습 팁을 공유해 보세요!"
             ],
             "links": [
               {
@@ -313,13 +314,13 @@ window.SSAFY_LEARNING = {
         ],
         "other": [
           {
-            "title": "D1 문제 3개",
+            "title": "[난이도 하] D1 수준 문제",
             "kind": "required",
             "lines": [
               "D1 : 1936. [논리제어] 1대1 가위바위보",
               "D1 : 2063. [정렬] 중간값 찾기",
               "D1 : 2058. [반복문] 자릿수 더하기",
-              "SW Expert Academy에서 문제 번호와 제목을 확인하고 풀이하세요."
+              "문제를 풀어보고, Solving Club에서 다른 교육생들과 풀이 방법과 나만의 학습 팁을 공유해 보세요!"
             ],
             "links": [
               {
@@ -329,13 +330,13 @@ window.SSAFY_LEARNING = {
             ]
           },
           {
-            "title": "D2 문제 3개",
+            "title": "[난이도 중] D2 수준 문제",
             "kind": "optional",
             "lines": [
               "D2 : 1959. [완전탐색] 두 개의 숫자열",
               "D2 : 1961. [문자열] 숫자 배열 회전",
               "D2 : 12712. [배열 제어] 파리퇴치3",
-              "SW Expert Academy에서 문제 번호와 제목을 확인하고 풀이하세요."
+              "문제를 풀어보고, Solving Club에서 다른 교육생들과 풀이 방법과 나만의 학습 팁을 공유해 보세요!"
             ],
             "links": [
               {
@@ -349,12 +350,18 @@ window.SSAFY_LEARNING = {
     },
     {
       "id": "ai",
+      "parts": [
+        { "id": "trend", "title": "AI 트렌드", "description": "AI 기술의 흐름과 변화하는 개발자의 역할을 살펴봐요." },
+        { "id": "practice", "title": "생성형 AI 활용", "description": "생성형 AI로 나만의 학습 정원을 만들고 개선해 봐요." },
+        { "id": "math", "title": "AI 기초 수학", "description": "코드트리에서 통계, 함수와 이산수학의 기초를 익혀요." }
+      ],
       "title": "AI 기초 학습",
       "hours": 5,
       "description": "AI 기술의 흐름과 기초수학을 살펴보고, 생성형 AI로 나만의 학습 도구를 만들어 봐요.",
       "image": "read",
       "common": [
         {
+          "part": "trend",
           "title": "인공지능 트렌드와 AI 시대의 고찰",
           "kind": "required",
           "lines": [
@@ -388,6 +395,7 @@ window.SSAFY_LEARNING = {
           ]
         },
         {
+          "part": "practice",
           "title": "나의 AI 학습 정원 만들기",
           "kind": "required",
           "lines": [
@@ -422,7 +430,8 @@ window.SSAFY_LEARNING = {
           "notice": "생성형 AI 실습에는 선택한 AI 서비스의 무료 계정이 필요해요."
         },
         {
-          "unitKey": "unit-ai-math", "title": "AI 기초수학",
+          "unitKey": "unit-ai-math", "part": "math",
+          "title": "AI 기초 수학",
           "kind": "required",
           "lines": [
             "[통계] 1. 경우의 수와 확률 기초",
@@ -431,10 +440,10 @@ window.SSAFY_LEARNING = {
             "[이산수학] 2. 집합과 관계",
             "[이산수학] 3. 함수"
           ],
-          "links": [],
-          "notice": "학습 자료 링크는 추후 안내 예정이에요."
+          "links": []
         },
         {
+          "part": "trend",
           "title": "AI 시대의 전문성·경쟁력과 주요 용어",
           "kind": "optional",
           "lines": [
@@ -464,7 +473,8 @@ window.SSAFY_LEARNING = {
           ]
         },
         {
-          "unitKey": "unit-ai-garden", "title": "학습 정원 추가 커스터마이징",
+          "unitKey": "unit-ai-garden", "part": "practice",
+          "title": "학습 정원 추가 커스터마이징",
           "kind": "optional",
           "lines": [
             "색상·폰트·이모지를 활용해 나만의 테마를 만들거나 기능을 더 다듬어 보세요."
