@@ -2168,3 +2168,41 @@ a.resource:hover {
   .swea-signup { flex-wrap:wrap; gap:8px }
   .swea-signup .button.small { margin-left:auto }
 }
+
+.algorithm-method {
+  container-type:inline-size;
+  padding:14px;
+  border-radius:16px;
+  background:color-mix(in srgb,var(--primary) 15%,white);
+}
+.algorithm-method h3 { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:18px }
+.algorithm-method h3 svg { color:#bd8000; width:21px }
+.algorithm-method ol {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px 26px; padding:0; margin:0; list-style:none;
+}
+.algorithm-method li {
+  position:relative; border-radius:10px; background:white; padding:9px 12px;
+  font-size:14px; line-height:1.45; font-weight:600; text-wrap:pretty;
+}
+.algorithm-method li::before {
+  content:counter(list-item); display:grid; place-items:center; margin-bottom:5px;
+  width:21px; height:21px; border-radius:50%; background:var(--primary);
+  font-size:12px; font-weight:800;
+}
+.algorithm-method li::after {
+  content:"→"; position:absolute; left:100%; width:26px; top:50%; transform:translateY(-50%);
+  text-align:center; color:#e9a400; font-size:19px; font-weight:800;
+}
+.algorithm-method li:nth-child(4n)::after { display:none }
+.algorithm-method a { color:inherit; text-decoration:underline; text-underline-offset:3px }
+@container (max-width:760px) {
+  .algorithm-method ol { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .algorithm-method li:nth-child(even)::after { display:none }
+}
+@container (max-width:350px) {
+  .algorithm-method ol { grid-template-columns:1fr; gap:6px }
+  .algorithm-method li { padding:8px 8px 8px 38px }
+  .algorithm-method li::before { position:absolute; left:9px; top:8px }
+  .algorithm-method li::after { display:none }
+}
