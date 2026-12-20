@@ -438,7 +438,8 @@ window.SSAFY_LEARNING = {
             },
             {
               "label": "실습 프롬프트 받기 (TXT)",
-              "download": "study-garden-prompt.txt"
+              "download": "study-garden-prompt.txt",
+              "linkOnly": true
             },
             {
               "label": "Solving Club에 후기 남기기",

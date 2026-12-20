@@ -158,6 +158,12 @@
   }
 
   const glyphs = {
+    pencil: '<path d="m3 16 13-13q2-2 5 1 2 2 0 4L8 21l-6 1zM14 5l5 5M3 16l5 5"/>',
+    file: '<path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13h8M8 17h6"/>',
+    browser: '<rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20M6 6h.2M9 6h.2M12 6h.2"/>',
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3.5"/><path d="M3 5v14c0 4.7 18 4.7 18 0V5M3 12c0 4.7 18 4.7 18 0"/>',
+    sparkles: '<path d="M9 6q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8ZM17 1q.5 4.5 5 5-4.5.5-5 5-.5-4.5-5-5 4.5-.5 5-5Z"/>',
+    palette: '<path d="M12 22a10 10 0 1 1 10-10q0 5-6 4-4-1-3 2t-1 4Z"/><circle cx="6" cy="12" r="1"/><circle cx="9" cy="7" r="1"/><circle cx="14" cy="6" r="1"/><circle cx="18" cy="10" r="1"/>',
     range:
       '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10h8m-8 4h8"/>',
     book: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
@@ -202,7 +208,7 @@
           : /chatgpt\.com|gemini\.google|claude\.ai/.test(href)
             ? "code"
             : "book";
-    return `<a class="resource" data-link="${html(link.key)}" href="${html(href)}" ${attr}>${glyph(icon)}<span>${html(link.label)}&nbsp;${glyph(filename ? "download" : "external")}<span class="visually-hidden">${filename ? " 다운로드" : " 새 탭"}</span></span></a>`;
+    return `<a class="resource" ${link.linkOnly ? "" : `data-link="${html(link.key)}"`} href="${html(href)}" ${attr}>${glyph(icon)}<span>${html(link.label)}&nbsp;${glyph(filename ? "download" : "external")}<span class="visually-hidden">${filename ? " 다운로드" : " 새 탭"}</span></span></a>`;
   }
   function markLabel(on) {
     return glyph(on ? "check" : "box") + (on ? "학습 완료됨" : "학습 완료");
@@ -237,6 +243,7 @@
     const prompt = item.links.find(link => link.download);
     const club = item.links.find(link => !link.download && !link.linkOnly);
     const target = item.targetScreenUrl;
+    const icons = ["pencil", "code", "file", "browser", "database", "sparkles"];
     return `<section class="garden">
       <div class="garden-method">${glyph("book")} 학습 방법</div>
       <h4>${html(item.title)} <small>My AI Study Garden</small></h4>
@@ -245,7 +252,7 @@
           <section>
             <h5><b>1단계</b>생성형 AI 준비하기</h5>
             <p>서비스 하나를 선택해 무료 계정을 만들고 기본 사용법을 익히세요.</p>
-            <div class="ai-services">${item.links.filter(link => link.linkOnly).map(link =>
+            <div class="ai-services">${item.links.filter(link => link.linkOnly && link.url).map(link =>
               `<a href="${html(link.url)}" target="_blank" rel="noopener noreferrer">${html(link.label)}${glyph("external")}</a>`
             ).join("")}</div>
           </section>
@@ -256,9 +263,8 @@
               ${target ? `<a href="${html(target)}" download>목표 화면 받기 ${glyph("download")}</a>`
                 : '<span>목표 화면 받기 <small>준비 중</small></span>'}
             </div>
-            <ol>${item.lines.map((line,i)=>`<li><span>${html(line)}${i===2 ? ' <code>예시 · My_study_garden.html</code>' : ''}</span></li>`).join("")}</ol>
-            <div class="garden-extra"><b>선택 미션</b> 색상·폰트·이모지로 나만의 테마 꾸미기</div>
-            <div class="learning-unit">AI 학습 정원 실습 ${markButton(prompt)}</div>
+            <ol>${item.lines.map((line,i)=>`<li>${glyph(icons[i] || "range")}<span>${html(line)}${i===2 ? ' <code>예시 · My_study_garden.html</code>' : ''}</span></li>`).join("")}</ol>
+            <div class="garden-extra"><b>선택 미션</b>${glyph("palette")}<span>색상·폰트·이모지로 나만의 테마 꾸미기</span></div>
           </section>
         </div>
         <aside>

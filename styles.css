@@ -2299,10 +2299,13 @@ a.resource:hover {
 .garden-files a > svg,.garden aside > a > svg { display:none }
 .garden ol,.garden ul { margin:12px 0; padding:0 }
 .garden ol { counter-reset:garden-step }
-.garden ol li { counter-increment:garden-step; display:flex; gap:9px; align-items:baseline; border-top:1px solid var(--line); padding:8px 0 }
+.garden ol li { counter-increment:garden-step; display:flex; gap:10px; align-items:flex-start; border-top:1px solid var(--line); padding:8px 0 }
 .garden ol li::before { content:counter(garden-step); background:var(--light); font-weight:750; font-size:13px; flex:none; width:23px; text-align:center; border-radius:6px }
 .garden code { display:inline-block; max-width:100%; font:inherit; font-size:13px; color:#535e70 }
-.garden-extra { background:var(--card-pane); border-radius:10px; padding:10px; font-size:14px }
+.garden ol .study-icon,.garden-extra .study-icon {
+  width:21px; height:21px; flex:none; margin-top:1px; color:var(--text); stroke-width:1.65;
+}
+.garden-extra { display:flex; gap:10px; align-items:center; background:var(--card-pane); border-radius:10px; padding:10px; font-size:14px }
 .garden .learning-unit { margin-top:10px; font-weight:700; padding:6px 0; border:0 }
 .garden aside .learning-unit { margin:0; padding:8px }
 .garden h6 { font-size:17px; margin-bottom:10px }
