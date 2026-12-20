@@ -2116,41 +2116,43 @@ a.resource:hover {
 }
 
 /* SWEA nickname guide */
-.instructions17 .nickname-format {
-  display:grid;
-  grid-template-columns:auto 1fr;
-  gap:6px 16px;
-  align-items:center;
-  margin:18px 0 12px;
-  padding:14px 18px;
-  border-radius:14px;
-  background:var(--light);
+.nickname-guide { container-type:inline-size; margin-top:18px; line-height:1.45 }
+.nickname-format { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:0 0 14px }
+.nickname-format > div {
+  position:relative; padding:12px 10px 14px clamp(70px,12.5cqi,98px);
+  background:color-mix(in srgb,var(--primary) 19%,white); border-radius:12px;
 }
-.nickname-format dt { font-size:14px; font-weight:700; color:#495568 }
-.nickname-format dd { margin:0; font-weight:800 }
-.nickname-method {
-  padding:16px 18px;
-  border:1px solid var(--line);
-  border-radius:14px;
+.nickname-format dt { font-size:16px; font-weight:700 }
+.nickname-format svg {
+  position:absolute; left:min(3cqi,24px); top:50%; transform:translateY(-50%);
+  width:clamp(39px,7cqi,56px); height:44px; padding-right:min(2.5cqi,20px);
+  color:#ffc628; border-right:1px solid var(--primary);
 }
-.instructions17 .nickname-method ol { margin:12px 0 0; gap:10px }
+.nickname-format dd { margin:2px 0 0; font-size:clamp(19px,3.4cqi,27px); font-weight:900 }
+.nickname-method strong { font-size:clamp(19px,3cqi,24px); font-weight:900 }
+.instructions17 .nickname-method ol {
+  display:flex; justify-content:space-between; align-items:center;
+  margin:10px 0 14px; padding:10px 3%; gap:0;
+  border:1px solid var(--line); border-radius:10px;
+}
 .instructions17 .nickname-method li {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:0;
-  border:0;
-  font-weight:600;
+  display:flex; align-items:center; padding:0; border:0; background:none;
+  font-size:clamp(14px,2.2cqi,18px); font-weight:500; counter-increment:none;
 }
-.instructions17 .nickname-method li::before {
-  position:static;
-  width:24px;
-  height:24px;
-  flex:none;
-  font-size:13px;
+.instructions17 .nickname-method li::before { content:none }
+.nickname-method li:not(:last-child) { flex:1 0 auto }
+.nickname-method li:not(:last-child)::after {
+  content:"→"; color:#ffbe16; margin:auto; font-size:1.15em; line-height:1;
 }
-@media (max-width:480px) {
-  .instructions17 .nickname-format { grid-template-columns:1fr; gap:0; padding:12px }
-  .nickname-format dd + dt { margin-top:8px }
-  .nickname-method { padding:12px }
+.instructions17 .nickname-guide p {
+  display:flex; align-items:center; gap:10px; margin:0; padding:8px 16px;
+  background:#f3f4f6; border-radius:9px; font-size:clamp(14px,2cqi,16px);
+}
+.nickname-guide p svg { width:20px; flex:none; color:#49515b }
+@container (max-width:590px) {
+  .nickname-format { grid-template-columns:1fr }
+  .nickname-format svg { left:16px; padding-right:10px }
+  .instructions17 .nickname-method ol,
+  .instructions17 .nickname-method li { flex-direction:column; gap:4px }
+  .nickname-method li:not(:last-child)::after { transform:rotate(90deg) }
 }
