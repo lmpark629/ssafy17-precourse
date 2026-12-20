@@ -33,8 +33,20 @@ function prep17() {
         <p>사전학습 기간 동안 학습 내용과 관련하여 소통할 수 있는 공간으로, Q&amp;A 게시판을 운영합니다.</p>
         <ol><li><h4>SW Expert Academy 회원가입</h4>
           <a class="button primary small" target="_blank" rel="noopener noreferrer" href="https://swexpertacademy.com/">SWEA 바로가기 ↗</a>
-          <p class="scope-note"><strong>닉네임 양식　이름_SSAFY학번</strong><br>예시　<strong>김싸피_1712345</strong></p>
-          <p>닉네임 변경 방법　우측 상단 닉네임 클릭 → 마이 페이지 → Info → 정보변경 → 닉네임 수정</p>
+          <dl class="nickname-format">
+            <dt>닉네임 양식</dt><dd>이름_SSAFY학번</dd>
+            <dt>예시</dt><dd>김싸피_1712345</dd>
+          </dl>
+          <div class="nickname-method">
+            <strong>닉네임 변경 방법</strong>
+            <ol aria-label="닉네임 변경 순서">
+              <li>우측 상단 닉네임 클릭</li>
+              <li>마이 페이지</li>
+              <li>Info</li>
+              <li>정보변경</li>
+              <li>닉네임 수정</li>
+            </ol>
+          </div>
           <p>※ SSAFY 학번은 이전에 수신한 입과 안내 문자메시지에서 확인할 수 있습니다.</p></li>
         <li><h4>Solving Club 가입 신청</h4>
           <p>상단 TALK 메뉴 → Solving Club → ‘SSAFY 17기 사전학습’ 검색 → 좌측 ‘Club 가입하기’ 클릭</p></li>
