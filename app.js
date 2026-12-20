@@ -262,6 +262,21 @@
       </div>
     </section>`;
   }
+  function algorithmMethod() {
+    return `<section class="algorithm-method">
+      <h3>${glyph("book")}학습 방법</h3>
+      <ol>
+        <li><a href="https://swexpertacademy.com/" target="_blank" rel="noopener noreferrer">SWEA</a> 접속</li>
+        <li>상단 TALK 탭 클릭</li>
+        <li>Solving Club 선택</li>
+        <li>〈SSAFY 17기 사전학습〉 선택</li>
+        <li>좌측 Problem Box 클릭</li>
+        <li>문제 선택</li>
+        <li>‘문제 풀기’ 클릭</li>
+        <li>풀이 완료 후 ‘제출’ 클릭</li>
+      </ol>
+    </section>`;
+  }
   function stageMaterials(stage) {
     const items = stageItems(stage);
     return Object.entries(kindNames)
@@ -343,7 +358,7 @@
           </div>
           <details data-step="${html(stage.id)}"${openSteps.has(stage.id) ? " open" : ""}>
             <summary>학습 내용과 자료 보기 <span aria-hidden="true"></span></summary>
-            <div class="stage-materials">${stageMaterials(stage)}</div>
+            <div class="stage-materials">${stage.id === "algorithms" ? algorithmMethod() : ""}${stageMaterials(stage)}</div>
           </details>
         </article>
       </li>`;
