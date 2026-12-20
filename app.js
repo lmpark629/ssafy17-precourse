@@ -389,9 +389,14 @@
   }
   function stagePose(stage) {
     return (
-      { thinking: "read", languages: "code", algorithms: "idea", ai: "stars" }[
-        stage.id
-      ] || stage.image
+      {
+        thinking: "read",
+        languages: "code",
+        algorithms: "idea",
+        "ai-trend": "stars",
+        "ai-practice": "excited",
+        "ai-math": "graduate",
+      }[stage.id] || stage.image
     );
   }
   function updateProgress() {
