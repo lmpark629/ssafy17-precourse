@@ -2114,3 +2114,43 @@ a.resource:hover {
  .instructions17 .button { padding:12px; font-size:14px }
  .instructions17 { font-size:15px }
 }
+
+/* SWEA nickname guide */
+.instructions17 .nickname-format {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:6px 16px;
+  align-items:center;
+  margin:18px 0 12px;
+  padding:14px 18px;
+  border-radius:14px;
+  background:var(--light);
+}
+.nickname-format dt { font-size:14px; font-weight:700; color:#495568 }
+.nickname-format dd { margin:0; font-weight:800 }
+.nickname-method {
+  padding:16px 18px;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+.instructions17 .nickname-method ol { margin:12px 0 0; gap:10px }
+.instructions17 .nickname-method li {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0;
+  border:0;
+  font-weight:600;
+}
+.instructions17 .nickname-method li::before {
+  position:static;
+  width:24px;
+  height:24px;
+  flex:none;
+  font-size:13px;
+}
+@media (max-width:480px) {
+  .instructions17 .nickname-format { grid-template-columns:1fr; gap:0; padding:12px }
+  .nickname-format dd + dt { margin-top:8px }
+  .nickname-method { padding:12px }
+}
