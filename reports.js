@@ -62,7 +62,7 @@ module.exports = ({
     const args = [id, start, end, f.content || ""];
     const where =
       "where ($1='' or id=$1) and ts between $2::timestamptz and $3::timestamptz and ($4='' or item=$4)" +
-      (self ? "" : " and id <> 'ssafy17_student'");
+      (self ? "" : " and id not in ('ssafy17_student','ssafy17_test')");
     const stats = await rows(
       "select id,item,count(*) filter(where kind='클릭')::int clicks,min(ts) filter(where kind='클릭') first,max(ts) filter(where kind='클릭') last,max(ts) recent,max(ts) filter(where kind='완료') marked from events " +
         where +
@@ -76,7 +76,7 @@ module.exports = ({
     }
     const all = (
       await rows(
-        "select id,profile from students where ($1='' or id=$1) and ($2::boolean or id <> 'ssafy17_student') order by id",
+        "select id,profile from students where ($1='' or id=$1) and ($2::boolean or id not in ('ssafy17_student','ssafy17_test')) order by id",
         [id, self],
       )
     ).map((a) => ({ ...a.profile, id: a.id }));
