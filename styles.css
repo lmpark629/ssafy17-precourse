@@ -2330,3 +2330,7 @@ a.resource:hover {
   .garden-heading .mark { margin-left:auto }
   .garden h4 small { font-size:13px }
 }
+
+.subject-card > .algorithm-method { margin:14px 14px 0 }
+.subject-card > .algorithm-method h3 { font-size:18px; font-weight:800; gap:8px }
+.subject-card > .algorithm-method h3::before { content:none }

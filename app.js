@@ -287,7 +287,7 @@
     if (item.part === "practice" && item.kind === "required") return gardenPractice(item, stage);
     if (stage.id === "algorithms" && item.kind === "reference") {
       return `<section class="subject-resources algorithm-reference">
-        <h5>${glyph("book")}학습자료</h5>
+        <h5>${glyph("book")}학습 자료</h5>
         ${item.links.map(link => studyRow(link, stage)).join("")}
       </section>`;
     }
@@ -325,6 +325,7 @@
         : [];
     return `<section class="subject-card">
       <h4>${html(title)}</h4>
+      ${item.methodSteps ? academyMethod(item.methodSteps) : ""}
       <div class="subject-body">
         <div class="subject-scope">
           <h5>${glyph("range")}${item.part === "practice" ? "학습 방법" : "학습 범위"}</h5>
@@ -333,7 +334,7 @@
           ${item.notice ? `<p class="scope-alert">${html(item.notice)}</p>` : ""}
         </div>
         <div class="subject-resources">
-          <h5>${glyph("book")}학습자료</h5>
+          <h5>${glyph("book")}학습 자료</h5>
           ${services.length ? `<div class="ai-services">${services.map(link =>
             `<a href="${html(link.url)}" target="_blank" rel="noopener noreferrer">${html(link.label)}${glyph("external")}</a>`
           ).join("")}</div>` : ""}
@@ -348,26 +349,26 @@
     return `<section class="algorithm-method math-method">
       <h3>${glyph("book")}학습 방법</h3>
       <div class="math-actions">
-        <a href="${html(item.url)}" target="_blank" rel="noopener noreferrer">에듀트리 학습 바로가기 ${glyph("external")}</a>
+        <a href="${html(item.url)}" target="_blank" rel="noopener noreferrer">AI 기초 수학 학습 바로가기 ${glyph("external")}</a>
         ${guide ? `<a href="${html(guide)}" target="_blank" rel="noopener noreferrer">이용 가이드(PDF) ${glyph("external")}</a>`
           : '<span>이용 가이드(PDF) · 준비 중</span>'}
       </div>
     </section>`;
   }
-  function algorithmMethod() {
+  function academyMethod(steps) {
     return `<section class="algorithm-method">
       <h3>${glyph("book")}학습 방법</h3>
       <ol>
-        <li><a href="https://swexpertacademy.com/" target="_blank" rel="noopener noreferrer">SWEA</a> 접속</li>
-        <li>상단 TALK 탭 클릭</li>
-        <li>Solving Club 선택</li>
-        <li>〈SSAFY 17기 사전학습〉 선택</li>
-        <li>좌측 Problem Box 클릭</li>
-        <li>문제 선택</li>
-        <li>‘문제 풀기’ 클릭</li>
-        <li>풀이 완료 후 ‘제출’ 클릭</li>
+        <li><a href="https://swexpertacademy.com/" target="_blank" rel="noopener noreferrer">SW Expert Academy</a> 접속</li>
+        ${steps.map(step => `<li>${html(step)}</li>`).join("")}
       </ol>
     </section>`;
+  }
+  function algorithmMethod() {
+    return academyMethod([
+      "상단 TALK 탭 클릭", "Solving Club 선택", "〈SSAFY 17기 사전학습〉 선택",
+      "좌측 Problem Box 클릭", "문제 선택", "‘문제 풀기’ 클릭", "풀이 완료 후 ‘제출’ 클릭"
+    ]);
   }
   function stageMaterials(stage) {
     const items = stageItems(stage);
@@ -438,7 +439,7 @@
         common: stage.common.filter(item => item.part === part.id),
       })) : [stage])
       .map((stage, index) => {
-        const number = stage.number || String(index + 1).padStart(2, "0");
+        const number = stage.number || String(index + 1);
         const topic = stage.byTrack
           ? sourceTrack(choice.track).label
           : stage.byType

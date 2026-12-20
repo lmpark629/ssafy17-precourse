@@ -20,7 +20,7 @@ function guideTab17(active) {
 }
 function prep17() {
   return `<li class="timeline-item ready17">
-    <span class="timeline-node" aria-hidden="true">00</span>
+    <span class="timeline-node" aria-hidden="true">0</span>
     <article class="stage-card">
       <div class="stage-summary">
         <div><div class="stage-meta"><span>STEP 0</span></div>

@@ -53,11 +53,11 @@ window.SSAFY_LEARNING = {
       "common": [
         {
           "title": "Computational Thinking",
+          "methodSteps": ["Learn 탭 클릭", "Course 클릭", "Computational Thinking 클릭 후 해당 범위 학습하기"],
           "kind": "required",
           "lines": [
             "프로그래밍과 논리/수학",
-            "논리와 증명/수와 표현(명제)",
-            "SW Expert Academy에서 LEARN → Course → Computational Thinking 순으로 이동해 학습하세요."
+            "논리와 증명/수와 표현(명제)"
           ],
           "links": [
             {
@@ -179,7 +179,7 @@ window.SSAFY_LEARNING = {
           ],
           "links": [
             {
-              "label": "생활코딩 Java 학습자료",
+              "label": "생활코딩 Java 학습 자료",
               "url": "https://opentutorials.org/course/3930"
             },
             {
