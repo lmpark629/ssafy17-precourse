@@ -207,12 +207,15 @@
   function markLabel(on) {
     return glyph(on ? "check" : "box") + (on ? "학습 완료됨" : "학습 완료");
   }
-  function studyRow(unit, stage) {
+  function markButton(unit) {
     const on = marks.has(unit.key);
+    return `<button type="button" class="mark" data-mark="${html(unit.key)}" aria-pressed="${on}" title="${on ? "완료 취소" : "학습 완료"}">${markLabel(on)}</button>`;
+  }
+  function studyRow(unit, stage) {
     const link = unit.local
       ? `<span class="resource">${glyph(unit.local)}${html(unit.label)}</span>`
       : resource(unit, stage);
-    return `<div class="learning-unit">${link}<button type="button" class="mark" data-mark="${html(unit.key)}" aria-pressed="${on}" title="${on ? "완료 취소" : "학습 완료"}">${markLabel(on)}</button></div>`;
+    return `<div class="learning-unit">${link}${markButton(unit)}</div>`;
   }
   function trendTable(links, stage) {
     const groups = new Map();
@@ -230,7 +233,51 @@
         </section>`).join("")}
     </div>`;
   }
+  function gardenPractice(item, stage) {
+    const prompt = item.links.find(link => link.download);
+    const club = item.links.find(link => !link.download && !link.linkOnly);
+    const target = item.targetScreenUrl;
+    return `<section class="garden">
+      <div class="garden-method">${glyph("book")} 학습 방법</div>
+      <h4>${html(item.title)} <small>My AI Study Garden</small></h4>
+      <div class="garden-grid">
+        <div class="garden-left">
+          <section>
+            <h5><b>1단계</b>생성형 AI 준비하기</h5>
+            <p>서비스 하나를 선택해 무료 계정을 만들고 기본 사용법을 익히세요.</p>
+            <div class="ai-services">${item.links.filter(link => link.linkOnly).map(link =>
+              `<a href="${html(link.url)}" target="_blank" rel="noopener noreferrer">${html(link.label)}${glyph("external")}</a>`
+            ).join("")}</div>
+          </section>
+          <section>
+            <h5><b>2단계</b>AI로 학습 정원 만들기</h5>
+            <div class="garden-files">
+              ${resource({...prompt,label:"실습 프롬프트 받기"},stage)}
+              ${target ? `<a href="${html(target)}" download>목표 화면 받기 ${glyph("download")}</a>`
+                : '<span>목표 화면 받기 <small>준비 중</small></span>'}
+            </div>
+            <ol>${item.lines.map((line,i)=>`<li><span>${html(line)}${i===2 ? ' <code>예시 · My_study_garden.html</code>' : ''}</span></li>`).join("")}</ol>
+            <div class="garden-extra"><b>선택 미션</b> 색상·폰트·이모지로 나만의 테마 꾸미기</div>
+            <div class="learning-unit">AI 학습 정원 실습 ${markButton(prompt)}</div>
+          </section>
+        </div>
+        <aside>
+          <h5>${glyph("problem")} 필수 제출물</h5>
+          <section><h6>다이어리 화면 캡처</h6>
+            <div class="garden-count"><span><b>3일</b> 이상 기록</span><span>캡처 <b>3장</b> 이상</span></div>
+          </section>
+          <section><h6>실습 후기</h6><strong>후기에 포함할 내용</strong>
+            <ul>${item.review.map(line=>`<li>${html(line)}</li>`).join("")}</ul>
+          </section>
+          <p>캡처와 실습 후기를 사전학습 Solving Club 게시판에 올려 주세요.</p>
+          ${resource({...club,label:"사전학습 Solving Club에 제출하기"},stage)}
+          <div class="learning-unit">제출 확인 ${markButton(club)}</div>
+        </aside>
+      </div>
+    </section>`;
+  }
   function subjectCard(item, stage) {
+    if (item.part === "practice" && item.kind === "required") return gardenPractice(item, stage);
     if (stage.id === "algorithms" && item.kind === "reference") {
       return `<section class="subject-resources algorithm-reference">
         <h5>${glyph("book")}학습자료</h5>

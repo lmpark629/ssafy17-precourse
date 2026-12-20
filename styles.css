@@ -2276,3 +2276,47 @@ a.resource:hover {
   .ai-services a { font-size:13px; padding-inline:0 }
   .ai-services svg { display:none }
 }
+
+.garden { container-type:inline-size; font-size:15px; line-height:1.6 }
+.garden-method,.garden h5 { display:flex; align-items:center; gap:9px; font-size:18px; font-weight:800 }
+.garden h4 { margin:10px 0 16px; padding-left:12px; border-left:6px solid var(--primary); font-size:21px }
+.garden h4 small { color:#525d70; font-size:15px; font-weight:500; display:inline-block }
+.garden-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px }
+.garden-left,.garden aside { display:flex; flex-direction:column; gap:14px }
+.garden-grid section,.garden aside { border:1px solid var(--card-line); padding:16px; border-radius:14px; background:white }
+.garden aside { background:var(--card-pane) }
+.garden h5,.garden h6,.garden aside p { margin:0 }
+.garden h5 b,.garden aside strong,.garden-extra b { font-size:14px; padding:3px 10px; background:var(--primary); border-radius:18px; white-space:nowrap }
+.garden p { margin:10px 0 }
+.garden-files,.garden-count { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px }
+.garden-files > *,.garden-count span,.garden aside > a {
+  display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:5px;
+  background:var(--card-pane); border:1px solid var(--card-line); border-radius:9px;
+  padding:7px; min-height:44px; font-size:14px; font-weight:700; text-align:center; text-decoration:none;
+}
+.garden-files > span,.garden-extra b { background:#f3f4f6; color:#535e70; border-color:#e3e6eb }
+.garden-files a svg { width:17px }
+.garden-files a > svg,.garden aside > a > svg { display:none }
+.garden ol,.garden ul { margin:12px 0; padding:0 }
+.garden ol { counter-reset:garden-step }
+.garden ol li { counter-increment:garden-step; display:flex; gap:9px; align-items:baseline; border-top:1px solid var(--line); padding:8px 0 }
+.garden ol li::before { content:counter(garden-step); background:var(--light); font-weight:750; font-size:13px; flex:none; width:23px; text-align:center; border-radius:6px }
+.garden code { display:inline-block; max-width:100%; font:inherit; font-size:13px; color:#535e70 }
+.garden-extra { background:var(--card-pane); border-radius:10px; padding:10px; font-size:14px }
+.garden .learning-unit { margin-top:10px; font-weight:700; padding:6px 0; border:0 }
+.garden aside .learning-unit { margin:0; padding:8px }
+.garden h6 { font-size:17px; margin-bottom:10px }
+.garden-count b { font-size:17px }
+.garden aside strong { background:var(--light) }
+.garden ul { padding-left:20px; margin-bottom:0; list-style:disc }
+.garden ul li { margin-top:6px }
+.garden ul li::marker { color:#a96900 }
+.garden aside > a { background:var(--primary); margin-top:auto; min-height:48px; font-size:15px }
+@container (max-width:840px) { .garden-grid { grid-template-columns:minmax(0,1fr) } }
+@container (max-width:480px) {
+  .garden-grid section,.garden aside { padding:11px }
+  .garden h5,.garden h6 { font-size:16px }
+  .garden-files > *,.garden-count span { padding:6px 3px; font-size:13px }
+  .garden-count b { font-size:16px }
+  .garden .learning-unit { display:flex; flex-wrap:wrap; justify-content:space-between }
+}
