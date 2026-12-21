@@ -17,7 +17,7 @@ for (const s of data.stages)
   }))
     for (const item of items)
       for (const link of item.links) {
-        link.key = "c" + linkIndex++;
+        link.key ??= "c" + linkIndex++;
         if (link.linkOnly) continue;
         catalog.push({
           key: link.key,

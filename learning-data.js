@@ -83,7 +83,7 @@ window.SSAFY_LEARNING = {
               },
               {
                 "label": "운영체제 영상",
-                "url": "https://youtu.be/EdTtGv9w2sA"
+                "url": "https://youtube.com/playlist?list=PLBrGAFAIyf5rby7QylRc6JxU5lzQ9c4tN&si=A8ZHraBXKdL8lmaF"
               }
             ]
           }
@@ -115,10 +115,10 @@ window.SSAFY_LEARNING = {
       "image": "code",
       "common": [
         {
-          "title": "Python 기초 · 점프 투 파이썬",
+          "title": "Python",
           "kind": "required",
           "lines": [
-            "1. 파이썬이란 무엇인가? ~ 5-1.4 클래스 생성자",
+            "[점프 투 파이썬] 1. 파이썬이란 무엇인가? ~ 5-1.4 클래스 생성자",
             "전자책 또는 영상에서 해당 학습 범위를 살펴보세요."
           ],
           "links": [
@@ -134,26 +134,36 @@ window.SSAFY_LEARNING = {
           "notice": "Python은 모든 트랙의 AI 교육과정에 필요한 기초 과목으로, 분반테스트 이후의 교육과정 및 평가에도 활용되므로 반드시 학습해 주시기 바랍니다."
         },
         {
-          "title": "Java 입문 및 제어문 · 생활코딩",
+          "title": "Java",
           "kind": "required",
           "lines": [
-            "Java 입문수업 1. 언어 소개 ~ 11. 입력과 출력",
-            "Java 제어문 1. Boolean ~ 5. 반복문과 배열"
+            "[생활코딩 Java 입문수업] 1. 언어 소개 ~ 11. 입력과 출력",
+            "[생활코딩 Java 제어문] 1. Boolean ~ 5. 반복문과 배열"
           ],
           "links": [
             {
               "label": "생활코딩 Java 입문수업",
               "url": "https://opentutorials.org/course/3930"
+            },
+            {
+              "key": "unit-java-control",
+              "label": "생활코딩 Java 제어문",
+              "url": "https://opentutorials.org/course/3975"
             }
           ]
         },
         {
-          "title": "Python 심화 및 기초 보충",
+          "title": "Python",
           "kind": "optional",
-          "lines": [
-            "점프 투 파이썬 5-2. 모듈 ~ 5-7. 외부 라이브러리",
-            "필수 콘텐츠가 어렵다면 ‘4시간 만에 끝내는 파이썬 기초’를 먼저 학습하는 것을 권장해요. 영상은 #1 오리엔테이션부터 #48 객체까지예요."
+          "scopeGroups": [
+            { "title": "심화", "range": "[점프 투 파이썬] 5-2. 모듈 ~ 5-7. 외부 라이브러리" },
+            {
+              "title": "기초 보충",
+              "hint": "필수 콘텐츠가 어렵다면 ‘4시간 만에 끝내는 파이썬 기초’를 먼저 학습하는 것을 권장해요.",
+              "range": "[4시간 만에 끝내는 파이썬 기초] #1(오리엔테이션) ~ #48(객체)"
+            }
           ],
+          "lines": [],
           "links": [
             {
               "label": "점프 투 파이썬 전자책",
@@ -170,11 +180,13 @@ window.SSAFY_LEARNING = {
           ]
         },
         {
-          "title": "Java 메소드·객체지향 및 기초 보충",
+          "title": "Java",
           "kind": "optional",
+          "scopeGroups": [
+            { "title": "Java 메소드", "range": "[생활코딩 Java Method] 1. 이미 익숙한 메소드 ~ 5. 메소드의 활용" },
+            { "title": "Java 객체지향", "range": "[생활코딩 Java 객체지향 프로그래밍] 1. 남의 클래스 & 남의 인스턴스 ~ 7. 클래스와 인스턴스의 활용" }
+          ],
           "lines": [
-            "생활코딩 Java Method 1. 이미 익숙한 메소드 ~ 5. 메소드의 활용",
-            "생활코딩 Java 객체지향 프로그래밍 1. 남의 클래스 & 남의 인스턴스 ~ 7. 클래스와 인스턴스의 활용",
             "복습이 필요하면 TCP 스쿨 Java를, 개념을 추가로 정리하고 싶다면 점프 투 자바를 활용하세요."
           ],
           "links": [

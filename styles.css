@@ -2338,3 +2338,12 @@ a.resource:hover {
 .subject-card > .algorithm-method { margin:14px 14px 0 }
 .subject-card > .algorithm-method h3 { font-size:18px; font-weight:800; gap:8px }
 .subject-card > .algorithm-method h3::before { content:none }
+
+/* Edge supplies its own reveal control alongside our accessible button. */
+.password-field input::-ms-reveal { display:none }
+.scope-group { margin-top:14px; overflow-wrap:anywhere }
+.scope-group + .scope-group { padding-top:14px; border-top:1px solid var(--card-line) }
+.scope-group > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 12px }
+.scope-group strong { color:#40628c; font-size:16px }
+.scope-group small { flex:1 1 220px; color:#495568; font-size:14px; line-height:1.55 }
+.scope-group p { margin:6px 0 0; font-size:16px; line-height:1.65 }

@@ -14,7 +14,7 @@
         ...Object.values(stage.byTrack || {}),
       ]) {
         for (const item of items) {
-          for (const link of item.links) link.key = "c" + index++;
+          for (const link of item.links) link.key ??= "c" + index++;
         }
       }
     }
@@ -304,7 +304,7 @@
         notes.push(line);
       else scope.push(line);
     }
-    if (!scope.length)
+    if (!scope.length && !item.scopeGroups?.length)
       scope.push(
         [...new Set(item.links.map((l) => l.label.split(" · ")[0]))].join(
           ", ",
@@ -325,11 +325,16 @@
         : [];
     return `<section class="subject-card">
       <h4>${html(title)}</h4>
-      ${item.methodSteps ? academyMethod(item.methodSteps) : ""}
+      ${item.methodSteps ? academyMethod(item.methodSteps, "접속 후 로그인") : ""}
       <div class="subject-body">
         <div class="subject-scope">
           <h5>${glyph("range")}${item.part === "practice" ? "학습 방법" : "학습 범위"}</h5>
-          <ul>${scope.map((line) => `<li>${html(line)}</li>`).join("")}</ul>
+          ${item.scopeGroups?.map(group => `
+            <div class="scope-group">
+              <div><strong>${html(group.title)}</strong>${group.hint ? `<small>${html(group.hint)}</small>` : ""}</div>
+              <p>${html(group.range)}</p>
+            </div>`).join("") || ""}
+          ${scope.length ? `<ul>${scope.map(line => `<li>${html(line)}</li>`).join("")}</ul>` : ""}
           ${notes.map((note) => `<p class="scope-note">${html(note)}</p>`).join("")}
           ${item.notice ? `<p class="scope-alert">${html(item.notice)}</p>` : ""}
         </div>
@@ -355,11 +360,11 @@
       </div>
     </section>`;
   }
-  function academyMethod(steps) {
+  function academyMethod(steps, action = "접속") {
     return `<section class="algorithm-method">
       <h3>${glyph("book")}학습 방법</h3>
       <ol>
-        <li><a href="https://swexpertacademy.com/" target="_blank" rel="noopener noreferrer">SW Expert Academy</a> 접속</li>
+        <li><a href="https://swexpertacademy.com/" target="_blank" rel="noopener noreferrer">SW Expert Academy</a> ${html(action)}</li>
         ${steps.map(step => `<li>${html(step)}</li>`).join("")}
       </ol>
     </section>`;
