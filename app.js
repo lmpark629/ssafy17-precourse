@@ -607,7 +607,7 @@
     const state = history.state;
     draft = { ...(state?.draft || choice) };
     let next = choice ? "roadmap" : "type";
-    if (route === "intro") next = "home";
+    if (route === "intro" || (!choice && (!route || route === "start"))) next = "home";
     if (route === "exam") next = "exam";
     if (route === "math" && choice) openSteps.add("ai-math");
     if (route === "complete" && allComplete()) next = "complete";
