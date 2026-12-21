@@ -1884,10 +1884,13 @@ progress::-moz-progress-bar {
   list-style: none;
   margin-top: 11px;
 }
-.subject-scope li {
+.subject-scope li,
+.scope-group p {
   font-size: 16px;
   font-weight: 550;
   line-height: 1.65;
+}
+.subject-scope li {
   position: relative;
   padding-left: 18px;
 }
@@ -2035,7 +2038,8 @@ a.resource:hover {
     font-size: 17px;
     gap: 7px;
   }
-  .subject-scope li {
+  .subject-scope li,
+  .scope-group p {
     font-size: 15px;
   }
   .subject-resources h5 {
@@ -2277,7 +2281,7 @@ a.resource:hover {
 .math-actions span { color:#667085; font-weight:500 }
 .math-actions a:hover,.ai-services a:hover { text-decoration:underline; border-color:var(--primary) }
 .math-actions svg,.ai-services svg { width:15px; height:15px; color:#986100; flex:none }
-@container (max-width:480px) { .math-actions { grid-template-columns:1fr } }
+@media (max-width:640px) { .math-actions { grid-template-columns:1fr } }
 @container (max-width:315px) {
   .ai-services a { font-size:13px; padding-inline:0 }
   .ai-services svg { display:none }
@@ -2308,7 +2312,7 @@ a.resource:hover {
   padding:7px; min-height:44px; font-size:14px; font-weight:700; text-align:center; text-decoration:none;
 }
 .garden-files > span,.garden-extra b { background:#f3f4f6; color:#535e70; border-color:#e3e6eb }
-.garden-files a svg { width:17px }
+.garden-files a svg { width:17px; height:17px; vertical-align:middle }
 .garden-files a > svg,.garden aside > a > svg { display:none }
 .garden ol,.garden ul { margin:12px 0; padding:0 }
 .garden ol { counter-reset:garden-step }
@@ -2348,4 +2352,4 @@ a.resource:hover {
 .scope-group > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 12px }
 .scope-group strong { color:#40628c; font-size:16px }
 .scope-group small { flex:1 1 220px; color:#495568; font-size:14px; line-height:1.55 }
-.scope-group p { margin:6px 0 0; font-size:16px; line-height:1.65 }
+.scope-group p { margin:6px 0 0 }

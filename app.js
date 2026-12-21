@@ -262,7 +262,7 @@
             <h5><b>2단계</b>AI로 학습 정원 만들기</h5>
             <div class="garden-files">
               ${resource({...prompt,label:"실습 프롬프트 받기"},stage)}
-              ${target ? `<a href="${html(target)}" download>목표 화면 받기 ${glyph("download")}</a>`
+              ${target ? `<a href="${html(target)}" download><span>목표 화면 받기 ${glyph("download")}</span></a>`
                 : '<span>목표 화면 받기 <small>준비 중</small></span>'}
             </div>
             <ol>${item.lines.map((line,i)=>`<li>${glyph(icons[i] || "range")}<span>${html(line)}${i===2 ? ' <code>예시 · My_study_garden.html</code>' : ''}</span></li>`).join("")}</ol>
@@ -355,8 +355,8 @@
       <h3>${glyph("book")}학습 방법</h3>
       <div class="math-actions">
         <a href="${html(item.url)}" target="_blank" rel="noopener noreferrer">AI 기초 수학 학습 바로가기 ${glyph("external")}</a>
-        ${guide ? `<a href="${html(guide)}" target="_blank" rel="noopener noreferrer">이용 가이드(PDF) ${glyph("external")}</a>`
-          : '<span>이용 가이드(PDF) · 준비 중</span>'}
+        ${guide ? `<a href="${html(guide)}" target="_blank" rel="noopener noreferrer">★필독★ 가입방법 및 이용 가이드 ${glyph("external")}</a>`
+          : '<span>★필독★ 가입방법 및 이용 가이드 · 준비 중</span>'}
       </div>
     </section>`;
   }

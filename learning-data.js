@@ -183,12 +183,11 @@ window.SSAFY_LEARNING = {
           "title": "Java",
           "kind": "optional",
           "scopeGroups": [
-            { "title": "Java 메소드", "range": "[생활코딩 Java Method] 1. 이미 익숙한 메소드 ~ 5. 메소드의 활용" },
-            { "title": "Java 객체지향", "range": "[생활코딩 Java 객체지향 프로그래밍] 1. 남의 클래스 & 남의 인스턴스 ~ 7. 클래스와 인스턴스의 활용" }
+            { "title": "Java 심화: 메소드", "range": "[생활코딩 Java Method] 1. 이미 익숙한 메소드 ~ 5. 메소드의 활용" },
+            { "title": "Java 심화: 객체지향", "range": "[생활코딩 Java 객체지향 프로그래밍] 1. 남의 클래스 & 남의 인스턴스 ~ 7. 클래스와 인스턴스의 활용" },
+            { "title": "기초 보충", "hint": "필수학습 시 자유롭게 활용", "range": "[TCP 스쿨 > 코딩의 고수 > Java], [점프 투 자바]" }
           ],
-          "lines": [
-            "복습이 필요하면 TCP 스쿨 Java를, 개념을 추가로 정리하고 싶다면 점프 투 자바를 활용하세요."
-          ],
+          "lines": [],
           "links": [
             {
               "label": "생활코딩 Java 학습 자료",
@@ -234,11 +233,11 @@ window.SSAFY_LEARNING = {
             ]
           },
           {
-            "title": "C·C++ 심화",
+            "title": "C·C++",
             "kind": "optional",
             "lines": [
-              "C언어 9. 메모리의 관리 ~ 10. 문자와 문자열, 12. 입력과 출력 ~ 14. 컴파일",
-              "C++ 6. 문자열, 9. C++함수 ~ 16. OOP 다형성, 21. 입력과 출력 ~ 22. 예외 처리"
+              "[TCP 스쿨 C언어] 9. 메모리의 관리 ~ 10. 문자와 문자열, 12. 입력과 출력 ~ 14. 컴파일",
+              "[TCP 스쿨 C++] 6. 문자열, 9. C++함수 ~ 16. OOP 다형성, 21. 입력과 출력 ~ 22. 예외 처리"
             ],
             "links": [
               {
@@ -464,7 +463,7 @@ window.SSAFY_LEARNING = {
           "unitKey": "unit-ai-math", "part": "math",
           "title": "AI 기초 수학",
           "url": "https://edu.codetree.ai/ssafy/invite/G2dVbTzzCH1ucIEupiMsLg",
-          "guideUrl": "",
+          "guideUrl": "assets/ai-math-guide.pdf",
           "kind": "required",
           "lines": [
             "[통계] 1. 경우의 수와 확률 기초",
