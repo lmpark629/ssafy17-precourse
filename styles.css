@@ -1704,15 +1704,17 @@ progress::-moz-progress-bar {
   padding: 36px 0;
   min-height: 60vh;
 }
-.exam-page h1 {
-  font-size: clamp(24px, 3vw, 34px);
+.exam-survey {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: 820px;
+  margin: 0 auto;
+  text-decoration: none;
 }
-#exam-png img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 24px auto;
-}
+.exam-survey img { display: block; width: 100%; height: auto; border-radius: 14px }
+.exam-survey:focus-visible { outline: 3px solid #245493; outline-offset: 4px }
 @media (max-width: 760px) {
   .topbar-inner,
   .topbar-links {

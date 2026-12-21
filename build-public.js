@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 fs.mkdirSync("public/assets", { recursive: true });
 for (const file of fs.readdirSync("assets"))
-  if (/^[\w-]+\.(png|svg|ttf|txt)$/.test(file))
+  if (/^[\w-]+\.(png|jpeg|svg|ttf|txt)$/.test(file))
     fs.copyFileSync("assets/" + file, "public/assets/" + file);
 
 // Log routing metadata only. Never expose endpoint names or connection strings.

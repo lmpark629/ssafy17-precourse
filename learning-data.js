@@ -416,7 +416,7 @@ window.SSAFY_LEARNING = {
           "part": "practice",
           "title": "나의 AI 학습 정원 만들기",
           "kind": "required",
-          "targetScreenUrl": "",
+          "targetScreenUrl": "assets/my-study-garden.jpeg",
           "lines": [
             "목표 화면에 맞게 실습 프롬프트의 빈칸 채우기",
             "완성한 프롬프트를 선택한 AI에 입력해 코드 생성하기",
