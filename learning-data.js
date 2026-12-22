@@ -200,10 +200,6 @@ window.SSAFY_LEARNING = {
               "key": "java-oop-4074"
             },
             {
-              "label": "생활코딩 Java 학습 자료",
-              "url": "https://opentutorials.org/course/3930"
-            },
-            {
               "label": "TCP 스쿨 Java",
               "url": "https://tcpschool.com/java/intro"
             },
@@ -527,3 +523,17 @@ window.SSAFY_LEARNING = {
     }
   ]
 };
+
+// Preserve legacy progress IDs. c10 belonged to the retired Java overview.
+{
+  let index = 0;
+  for (const stage of window.SSAFY_LEARNING.stages) {
+    const groups = [stage.common, ...Object.values(stage.byType || {}), ...Object.values(stage.byTrack || {})];
+    for (const items of groups)
+      for (const item of items)
+        for (const link of item.links) {
+          if (index === 10) index++;
+          link.key ??= "c" + index++;
+        }
+  }
+}
