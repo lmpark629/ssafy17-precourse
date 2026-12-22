@@ -933,6 +933,7 @@ progress::-moz-progress-bar {
 .login-submit:hover {
   background: #343a42;
 }
+.login-note.login-error { color: #b91c1c; }
 .login-note {
   margin-top: 14px;
   font-size: 12px;

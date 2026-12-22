@@ -220,6 +220,7 @@ if ($(".login-form") && location.protocol === "file:") {
         $(".login-character"),
         err instanceof TypeError ? "tears" : "puzzled",
       );
+      $(".login-note").classList.add("login-error");
       if (err.retryAfter) {
         const deadline = Date.now() + err.retryAfter * 1000;
         const label = loginButton.textContent.trim();
@@ -235,6 +236,7 @@ if ($(".login-form") && location.protocol === "file:") {
           } else {
             loginButton.textContent = label;
             loginButton.disabled = false;
+            note.classList.remove("login-error");
             note.textContent = "다시 로그인할 수 있습니다.";
           }
         }
