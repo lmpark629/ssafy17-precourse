@@ -190,6 +190,16 @@ window.SSAFY_LEARNING = {
           "lines": [],
           "links": [
             {
+              "label": "생활코딩 Java Method",
+              "url": "https://opentutorials.org/course/4024",
+              "key": "java-method-4024"
+            },
+            {
+              "label": "생활코딩 Java 객체지향",
+              "url": "https://opentutorials.org/course/4074",
+              "key": "java-oop-4074"
+            },
+            {
               "label": "생활코딩 Java 학습 자료",
               "url": "https://opentutorials.org/course/3930"
             },
