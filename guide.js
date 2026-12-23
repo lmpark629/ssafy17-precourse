@@ -3,9 +3,10 @@ function examGuide(standalone = false) {
     return `<section class="exam-page">
       <h1 class="visually-hidden" tabindex="-1">분반테스트 안내</h1>
       <a class="exam-survey" href="https://forms.gle/2YgUhwV8zNpHmjtr5" target="_blank" rel="noopener noreferrer">
-        <img src="assets/placement-notice.png" width="1120" height="2148" alt="17기 분반테스트 안내. 희망 트랙 조사 1월 4일 오전 10시 마감, 제출 후 수정 및 추가 제출 불가. 1월 6일 캠퍼스별 SSAFY 강의장, 오전 9시 OT, 9시 50분부터 11시 50분까지 시험. Python, Java 순으로 응시하며 Physical AI는 C/C++ 추가 응시.">
+        <img src="assets/placement-final.png" width="1680" height="3222" alt="17기 분반테스트 안내. 희망 트랙 조사 1월 4일 오전 10시 마감, 제출 후 수정 및 추가 제출 불가. 1월 6일 캠퍼스별 SSAFY 강의장, 오전 9시부터 9시 30분까지 OT, 9시 30분부터 9시 50분까지 응시 준비, 9시 50분부터 11시 50분까지 시험. Python, Java 순으로 응시하며 Physical AI는 C/C++ 추가 응시.">
         <span class="button primary">희망 트랙 설문 바로가기 ↗<span class="visually-hidden"> (새 탭)</span></span>
       </a>
+      <p class="exam-survey"><a href="assets/placement-final.pdf" download="분반테스트 안내문_최종.pdf">분반테스트 안내문 PDF 다운로드</a></p>
     </section>`;
   }
   return `<aside class="exam-info"><div><h2>분반테스트 안내</h2><p>분반테스트는 STEP 2. 트랙별 기초 지식 이해 과정의 필수학습 콘텐츠를 바탕으로 출제됩니다.</p><p>본인의 합격 트랙에 해당하는 필수학습 범위를 확인하고 충분히 학습해 주시기 바랍니다.</p><p class="python-warning">Python은 모든 트랙의 AI 교육과정에 필요한 기초 과목으로, 분반테스트 이후의 교육과정 및 평가에도 활용되므로 반드시 학습해 주시기 바랍니다.</p></div><img class="character" src="assets/notice.png" alt="깜짝 놀란 쌓피"></aside>`;
