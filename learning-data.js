@@ -213,7 +213,7 @@ window.SSAFY_LEARNING = {
       "byTrack": {
         "physical": [
           {
-            "title": "C언어 기초 · TCP 스쿨",
+            "title": "C언어",
             "kind": "required",
             "lines": [
               "1. C언어 시작 ~ 8. 포인터와 배열, 11. 구조체"
@@ -226,7 +226,7 @@ window.SSAFY_LEARNING = {
             ]
           },
           {
-            "title": "C++ 기초 · TCP 스쿨",
+            "title": "C++",
             "kind": "required",
             "lines": [
               "1. C++ 시작 ~ 5. 배열과 포인터, 7. 구조체 ~ 8. 함수의 기본"
