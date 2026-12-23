@@ -3,7 +3,7 @@ function examGuide(standalone = false) {
     return `<section class="exam-page">
       <h1 class="visually-hidden" tabindex="-1">분반테스트 안내</h1>
       <a class="exam-survey" href="https://forms.gle/2YgUhwV8zNpHmjtr5" target="_blank" rel="noopener noreferrer">
-        <img src="assets/placement-final.png" width="1680" height="3222" alt="17기 분반테스트 안내. 희망 트랙 조사 1월 4일 오전 10시 마감, 제출 후 수정 및 추가 제출 불가. 1월 6일 캠퍼스별 SSAFY 강의장, 오전 9시부터 9시 30분까지 OT, 9시 30분부터 9시 50분까지 응시 준비, 9시 50분부터 11시 50분까지 시험. Python, Java 순으로 응시하며 Physical AI는 C/C++ 추가 응시.">
+        <img src="assets/placement-dec24.png" width="1680" height="3222" alt="17기 분반테스트 안내. 희망 트랙 조사 1월 4일 오전 10시 마감, 제출 후 수정 및 추가 제출 불가. 1월 6일 캠퍼스별 SSAFY 강의장, 오전 9시부터 9시 30분까지 OT, 9시 30분부터 9시 50분까지 응시 준비, 9시 50분부터 11시 50분까지 시험. Python, Java 순으로 응시하며 Physical AI는 C/C++ 추가 응시.">
         <span class="button primary">희망 트랙 설문 바로가기 ↗<span class="visually-hidden"> (새 탭)</span></span>
       </a>
     </section>`;
@@ -14,7 +14,7 @@ function orientation17(choice) {
   return `<div class="orientation"><section class="intro17"><div>
  <p class="eyebrow"><span></span>SSAFY 17기 교육생 여러분, 환영합니다!</p><h1 tabindex="-1">SSAFY 17기 사전학습 소개</h1><p>본 사전학습은 SSAFY 17기 교육생을 대상으로 진행되는 필수 과정입니다.</p><p>정규 교육과정에 앞서 필요한 SW·AI 기초 역량을 갖출 수 있도록 온라인 학습 콘텐츠로 구성되어 있습니다.</p><p>수학적 사고력, 트랙별 프로그래밍 기초 지식, 알고리즘 문제해결, AI 기초 수학 및 최신 AI 트렌드를 학습하고, 생성형 AI를 활용한 실습을 통해 SW·AI 개발을 직접 경험할 수 있습니다.</p><p>합격 유형과 트랙에 따라 제공되는 필수학습 및 자율학습 콘텐츠를 확인하고, 정규 교육과정을 위한 기초 역량을 준비해 보세요.</p>
  </div><img class="character" src="assets/hero.png" alt="SSAFY 팻말을 든 쌓피"></section>
- <section class="term17"><h2>학습 기간</h2><strong>2026년 12월 23일 (수) ~ 2027년 1월 17일 (일)</strong></section>
+ <section class="term17"><h2>학습 기간</h2><strong>2026년 12월 24일 (목) ~ 2027년 1월 17일 (일)</strong></section>
  <section class="steps17"><h2>사전학습 로드맵</h2><ol><li><b>STEP 1</b><h3>수학적 사고력 이해</h3><ul><li>논리적 사고와 문제해결을 위한 기초 역량 학습</li><li>합격 유형별 맞춤 학습</li></ul></li><li><b>STEP 2</b><h3>트랙별 기초 지식 이해</h3><ul><li>전 트랙 공통 Python 기초 학습</li><li>합격 트랙별 Java, C, C++ 등 프로그래밍 기초 학습</li></ul><strong class="exam-badge">분반테스트 출제 범위</strong></li><li><b>STEP 3</b><h3>알고리즘 유형별 사전학습</h3><ul><li>프로그래밍 기초 지식을 활용한 알고리즘 문제 풀이</li><li>SW전공/SW비전공에 따른 수준별 문제해결 학습</li></ul></li><li><b>STEP 4</b><h3>AI 기초 학습</h3><ul><li>최신 AI 트렌드 및 AI 활용 역량 학습</li><li>생성형 AI 체험과제</li><li>AI 기초 수학 학습</li></ul></li></ol></section>
  ${examGuide()}
  <section class="honors"><h2>우수 학습자 선정 안내</h2><p>사전학습 기간 동안 적극적으로 참여한 교육생을 대상으로 우수 학습자를 선정할 예정입니다.<br>교육생 여러분의 많은 관심과 적극적인 참여 바랍니다.</p><ol><li>생성형 AI 체험과제를 성실히 수행하고, 활용 후기를 인상적으로 작성한 교육생</li><li>SWEA Q&A 게시판에서 질문·답변·팁 공유 등 댓글 활동에 적극적으로 참여한 교육생</li><li>알고리즘 문제 풀이에 적극적으로 참여하고 우수한 성과를 보인 교육생</li><li>AI 기초 수학 콘텐츠를 꾸준히 학습한 교육생</li></ol></section>
