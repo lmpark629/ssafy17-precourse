@@ -3,8 +3,8 @@ function examGuide(standalone = false) {
     return `<section class="exam-page">
       <h1 class="visually-hidden" tabindex="-1">분반테스트 안내</h1>
       <a class="exam-survey" href="https://forms.gle/2YgUhwV8zNpHmjtr5" target="_blank" rel="noopener noreferrer">
-        <img src="assets/placement-dec24.png" width="1680" height="3222" alt="17기 분반테스트 안내. 희망 트랙 조사 1월 4일 오전 10시 마감, 제출 후 수정 및 추가 제출 불가. 1월 6일 캠퍼스별 SSAFY 강의장, 오전 9시부터 9시 30분까지 OT, 9시 30분부터 9시 50분까지 응시 준비, 9시 50분부터 11시 50분까지 시험. Python, Java 순으로 응시하며 Physical AI는 C/C++ 추가 응시.">
-        <span class="button primary">희망 트랙 설문 바로가기 ↗<span class="visually-hidden"> (새 탭)</span></span>
+        <img src="assets/placement-1217-06.png" width="1680" height="3222" alt="17기 분반테스트 안내. 희망 과정 조사 1월 4일 오전 10시 마감, 제출 후 수정 및 추가 제출 불가. 1월 6일 캠퍼스별 SSAFY 강의장, 오전 9시부터 9시 30분까지 OT, 9시 30분부터 9시 50분까지 응시 준비, 9시 50분부터 11시 50분까지 시험. 파이썬, 자바 두 과목 모두 순서대로 응시하며 Physical AI는 C/C++ 추가 응시.">
+        <span class="button primary">희망 과정 설문 바로가기 ↗<span class="visually-hidden"> (새 탭)</span></span>
       </a>
     </section>`;
   }
